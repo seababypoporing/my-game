@@ -140,7 +140,7 @@ h2{font-size:26px;font-weight:900;margin-bottom:10px;text-align:center}
 </div>
 <div id="craft" class="ovl"><div class="box panel"><h2>⚒ 合成台</h2><div class="inv" id="cInv"></div><div id="cList"></div><div class="row"><button class="btn sm alt" id="bCraftClose">關閉 (C)</button></div></div></div>
 <div id="netPanel" class="ovl" style="z-index:29;background:rgba(5,7,12,.72)"><div class="box panel" style="padding:18px 22px;width:min(520px,94vw);text-align:center"><h2 style="margin:0 0 6px">🌐 連線模式</h2>
-<div style="font-size:14px;line-height:1.7;font-weight:700;margin-bottom:10px;color:#ddd">最多 4 人在同一個世界合作打怪。房主開房間，朋友輸入房間碼加入。<br>世界和紀錄存在房主那邊；大家一起穿越時空門、一起上床睡覺。</div>
+<div style="font-size:14px;line-height:1.7;font-weight:700;margin-bottom:10px;color:#ddd">最多 4 人在同一個世界合作打怪。房主開房間，朋友輸入房間碼加入。<br>世界和每個人的背包都存在房主的紀錄裡（朋友用同樣的名字加入就能接著玩）；大家一起穿越時空門、一起上床睡覺。</div>
 <div class="nrow"><label>你的名字</label><input id="netName" maxlength="8" placeholder="最多 8 個字"></div>
 <div class="nsec">當房主</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="netHostSave">▶ 用目前的紀錄開房間</button><button class="btn sm alt" id="netHostNew">🌱 用新的世界開房間</button></div>
 <div class="nsec">加入朋友</div><div class="nrow"><input id="netCode" maxlength="5" placeholder="輸入 5 碼房間碼" style="text-transform:uppercase;letter-spacing:4px;text-align:center;width:180px"><button class="btn sm org" id="netJoin">加入</button></div>
@@ -1230,7 +1230,7 @@ function closeCraft(){$('craft').style.display='none';state='play';lockPointer()
 $('bCraftClose').onclick=closeCraft;
 $('bResume').onclick=()=>{$('pause').style.display='none';state='play';lockPointer();};
 $('bRespawn').onclick=respawn;
-const toTitle=()=>{if(state==='paused'||(NET.on&&state==='dead'))saveGame();if(NET.on)netShutdown();$('pause').style.display='none';$('dead').style.display='none';startPromo();};$('bQuit').onclick=toTitle;$('bQuit2').onclick=toTitle;
+const toTitle=()=>{if(state==='paused'||(NET.on&&state==='dead')||isClient())saveGame();if(NET.on)netShutdown();$('pause').style.display='none';$('dead').style.display='none';startPromo();};$('bQuit').onclick=toTitle;$('bQuit2').onclick=toTitle;
 $('bMus').onclick=()=>{aInit();AU.musicOn=!AU.musicOn;if(AU.music)AU.music.gain.value=AU.musicOn?.4:0;$('bMus').classList.toggle('off',!AU.musicOn);};
 $('bMus2').onclick=()=>$('bMus').onclick();
 // ⛶ 全螢幕按鈕:電腦、Android、iPad 直接切換全螢幕;iPhone Safari 不支援網頁全螢幕,改顯示「加入主畫面」教學;已從主畫面開啟時不顯示
@@ -1296,15 +1296,15 @@ const SAVE_KEY='blockSurvival_save_v1';let saveT=0;
 let memSave=null;
 function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(d&&d.v===1)return d;}catch(e){}return memSave;}
 function keepBoss(){if(promo)return false;let k=false;for(const m of mobs)if(m.type==='boss'&&!m.dead&&m.hp>0){flags['bossHp_'+m.kind]=Math.ceil(m.hp);k=true;}return k;}
-function saveGame(manual){if(isClient()){if(manual)tip('連線中：世界存在房主那邊');return false;}if(!(state==='play'||state==='paused'||state==='craft'))return false;keepBoss();
+function saveGame(manual){if(isClient()){netSendPData();saveT=20;if(manual){sfx('click');tip('已存到房主的紀錄裡（下次用同樣的名字加入就能接著玩）');}return true;}if(!(state==='play'||state==='paused'||state==='craft'))return false;keepBoss();
  worldsData[curWorld]={edits,meta};const wm=worldsData.main||{edits:new Map(),meta:new Map()};const ws={};for(const k in worldsData)if(k!=='main')ws[k]={edits:[...worldsData[k].edits],meta:[...worldsData[k].meta]};
- const d={v:1,seed:curSeed,cur:curWorld,worlds:ws,edits:[...wm.edits],meta:[...wm.meta],p:[P.x,P.y,P.z,P.yaw,P.pitch,Math.max(1,P.hp)],inv,flags,sub,bucketFill,tod,dayCount,kills,slot:P.slot,time:Date.now()};memSave=JSON.parse(JSON.stringify(d));
+ const d={v:1,mp:mpSaved,seed:curSeed,cur:curWorld,worlds:ws,edits:[...wm.edits],meta:[...wm.meta],p:[P.x,P.y,P.z,P.yaw,P.pitch,Math.max(1,P.hp)],inv,flags,sub,bucketFill,tod,dayCount,kills,slot:P.slot,time:Date.now()};memSave=JSON.parse(JSON.stringify(d));
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));saveT=0;const el=$('saveInd');el.style.opacity=1;clearTimeout(saveGame.t);saveGame.t=setTimeout(()=>el.style.opacity=0,1400);if(manual){sfx('click');tip('已存檔！下次從首頁按「繼續遊戲」');}return true;}
  catch(e){if(manual)tip('存檔失敗：這個瀏覽器不允許儲存資料');return false;}}
 function refreshTitleSave(){const d=readSave();$('bCont').style.display=d?'':'none';$('bExport2').style.display=d?'':'none';$('bStart').textContent=d?'新的世界':'開始冒險';$('bStart').className=d?'btn alt':'btn';$('bStart').dataset.arm='';
  $('saveInfo').textContent=d?`上次紀錄：第 ${d.dayCount} 天・擊倒 ${d.kills} 隻・${new Date(d.time).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'';}
 function startGame(fromSave){aInit();sfx('click');promo=false;const d=fromSave?readSave():null;curSeed=d?d.seed:Math.floor(Math.random()*1e9);
- worldsData={main:{edits:new Map(d?d.edits:[]),meta:new Map(d?(d.meta||[]):[])}};if(d&&d.worlds)for(const k in d.worlds)worldsData[k]={edits:new Map(d.worlds[k].edits),meta:new Map(d.worlds[k].meta||[])};
+ mpSaved=d&&d.mp?d.mp:{};worldsData={main:{edits:new Map(d?d.edits:[]),meta:new Map(d?(d.meta||[]):[])}};if(d&&d.worlds)for(const k in d.worlds)worldsData[k]={edits:new Map(d.worlds[k].edits),meta:new Map(d.worlds[k].meta||[])};
  loadWorld(d&&d.cur?d.cur:'main');portalT=0;portalCool=1;
  resetInv();mobs=[];projs=[];parts=[];tracers=[];litBombs.forEach(b=>b.snd&&b.snd.stop());litBombs=[];nums.forEach(n=>n.el&&n.el.remove());nums=[];hero=null;
  tod=.03;dayCount=1;isNightPrev=false;P.sleepT=0;P.sleepMsg=false;$('sleepFx').classList.remove('on');P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;P.vx=P.vy=P.vz=0;P.hp=20;P.yaw=0;P.pitch=-.1;P.slot=4;sub=[0,0,0,0];WP.triOut=false;WP.charging=false;bucketFill='';P.burnT=0;
@@ -1504,6 +1504,8 @@ function updNums(dt){const host=$('nums');for(let i=nums.length-1;i>=0;i--){cons
  const sc=1+Math.max(0,n.life-.7)*2;n.el.style.transform=`translate(-50%,-50%) scale(${sc})`;}}
 
 // =================== 連線模式（WebRTC／PeerJS，房主負責整個世界） ===================
+var mpSaved={};
+function netSendPData(){if(!isClient())return;sendTo(NET.conn,{t:'pdata',d:{inv:{...inv},flags,kills,sub,bucketFill,slot:P.slot,p:[r2(P.x),r2(P.y),r2(P.z),r2(P.yaw),Math.max(1,Math.ceil(P.hp))],w:curWorld}});}
 var NET={on:false,role:null,peer:null,conns:new Map(),conn:null,myId:'host',name:'',code:'',rp:new Map(),applying:false,blkQ:[],stT:0,snapT:0,mobSeq:0,curHitter:null,hprojs:[],bombs:[],beds:'',nextCol:1,ended:false};
 const NCOL=['#ffd84a','#6ad8ff','#ff8ac0','#9cff7a'];
 const isClient=()=>NET.on&&NET.role==='client',isHost=()=>NET.on&&NET.role==='host';
@@ -1513,7 +1515,7 @@ function netTestMode(){return /nettest/.test(location.search);}
 function FakePeer(id){const self=this;this.id=id||('c'+Math.random().toString(36).slice(2,8));this.h={};this.conns={};
  const ch=new BroadcastChannel('bs_nettest');this.ch=ch;
  const mkConn=(peerId)=>{const c={peer:peerId,open:false,h:{},on(e,f){(this.h[e]=this.h[e]||[]).push(f);return this;},emit(e,a){(this.h[e]||[]).forEach(f=>f(a));},
-  send(d){ch.postMessage({to:peerId,from:self.id,k:'data',d:JSON.parse(JSON.stringify(d))});},close(){ch.postMessage({to:peerId,from:self.id,k:'close'});this.emit('close');}};self.conns[peerId]=c;return c;};
+  send(d){const js=JSON.stringify(d);if(new Blob([js]).size>16000){console.warn('fake: message too big, dropped',js.length);return;}ch.postMessage({to:peerId,from:self.id,k:'data',d:JSON.parse(js)});},close(){ch.postMessage({to:peerId,from:self.id,k:'close'});this.emit('close');}};self.conns[peerId]=c;return c;};
  ch.onmessage=e=>{const m=e.data;if(m.to!==self.id)return;
   if(m.k==='connect'){const c=mkConn(m.from);(self.h.connection||[]).forEach(f=>f(c));ch.postMessage({to:m.from,from:self.id,k:'accept'});setTimeout(()=>{c.open=true;c.emit('open');},10);}
   else if(m.k==='accept'){const c=self.conns[m.from];if(c){c.open=true;c.emit('open');}}
@@ -1530,7 +1532,9 @@ function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=
 const roomId=c=>'bsurv2-'+c;
 function netStatus(t,err){$('netStatus').textContent=t;$('netStatus').style.color=err?'#ff9a8a':'#cfe8b8';}
 function netName(){let n=($('netName').value||'').trim().slice(0,8);if(!n)n='玩家'+(Math.random()*90+10|0);try{localStorage.setItem('bs_name',n);}catch(e){}return n;}
-function sendTo(c,d){try{if(c&&c.open!==false)c.send(d);}catch(e){}}
+function sendTo(c,d){try{if(!c||c.open===false)return;const js=JSON.stringify(d);if(js.length<=5000){c.send(d);return;}const id=NET.chunkSeq=(NET.chunkSeq||0)+1,n=Math.ceil(js.length/5000);for(let i=0;i<n;i++)c.send({t:'chunk',id,i,n,s:js.slice(i*5000,(i+1)*5000)});}catch(e){}}
+// 大訊息（例如有存檔的世界資料）切成小塊傳送，避免超過 WebRTC 單一訊息的大小上限
+const chunkBuf={};function unchunk(from,d){if(!d||d.t!=='chunk')return d;const k=from+':'+d.id;const b=chunkBuf[k]||(chunkBuf[k]={n:d.n,got:0,p:[]});if(b.p[d.i]===undefined){b.p[d.i]=d.s;b.got++;}if(b.got<b.n)return null;delete chunkBuf[k];try{return JSON.parse(b.p.join(''));}catch(e){return null;}}
 function netSend(d){if(isClient())sendTo(NET.conn,d);else if(isHost())for(const c of NET.conns.values())sendTo(c,d);}
 function netSendExcept(d,exceptId){for(const[id,c]of NET.conns)if(id!==exceptId)sendTo(c,d);}
 function netBanner(big,small){banner(big,small);if(isHost())netSend({t:'msg',big,small});}
@@ -1542,26 +1546,28 @@ async function netHost(fromSave){NET.name=netName();netStatus('連線元件載�
   peer.on('open',()=>{opened=true;NET.peer=peer;NET.code=code;NET.on=true;NET.role='host';NET.myId='host';NET.ended=false;NET.rp.clear();NET.conns.clear();NET.nextCol=1;
    $('netPanel').style.display='none';startGame(fromSave);netHud();banner('🌐 房間碼 '+code,'把房間碼告訴朋友，最多 4 人一起玩（朋友在首頁按「連線模式」→ 輸入房間碼）');});
   peer.on('error',e=>{if(!opened&&e.type==='unavailable-id'&&n<4){peer.destroy();tryOpen(n+1);return;}if(!opened)netStatus('建立房間失敗（'+(e.type||'error')+'），請稍後再試',true);});
-  peer.on('connection',conn=>{conn.on('data',d=>hostRecv(conn,d));conn.on('close',()=>dropPlayer(conn.peer));conn.on('error',()=>dropPlayer(conn.peer));});};
+  peer.on('connection',conn=>{conn.on('data',d=>{d=unchunk(conn.peer,d);if(d)hostRecv(conn,d);});conn.on('close',()=>dropPlayer(conn.peer));conn.on('error',()=>dropPlayer(conn.peer));});};
  tryOpen(0);}
 function playerSpawnNear(){const a=Math.random()*6.283;for(let k=0;k<12;k++){const x=Math.floor(P.x+Math.cos(a+k)*2.5),z=Math.floor(P.z+Math.sin(a+k)*2.5);if(x<1||z<1||x>=W-1||z>=D-1)continue;const y=topY(x,z);if(isSolid(getB(x,y,z))&&!isSolid(getB(x,y+1,z))&&!isSolid(getB(x,y+2,z)))return[x+.5,y+1,z+.5];}return[P.x,P.y,P.z];}
 function hostRecv(conn,d){const id=conn.peer;let pl=NET.rp.get(id);
  if(d.t==='hello'){if(NET.rp.size>=3||state==='title'){sendTo(conn,{t:'full'});setTimeout(()=>conn.close(),300);return;}
+  const nm=(d.name||'玩家').slice(0,8);if(nm===NET.name||[...NET.rp.values()].some(p=>p.name===nm)){sendTo(conn,{t:'dupname'});setTimeout(()=>conn.close(),300);return;}
   const used=new Set([...NET.rp.values()].map(p=>p.col));let col=1;while(used.has(col))col++;
   pl={id,name:(d.name||'玩家').slice(0,8),col,x:P.x,y:P.y,z:P.z,tx:P.x,ty:P.y,tz:P.z,yaw:0,tyaw:0,pitch:0,slot:4,hp:20,stealthT:0,bed:false,dead:false,sw:0,hw:.3,h:1.8};NET.rp.set(id,pl);NET.conns.set(id,conn);
   const sp=playerSpawnNear();worldsData[curWorld]={edits,meta};
-  sendTo(conn,{t:'welcome',id,col,code:NET.code,seed:curSeed,cur:curWorld,edits:[...edits],meta:[...meta],tod,day:dayCount,spawn:sp,hostName:NET.name});
+  sendTo(conn,{t:'welcome',id,col,code:NET.code,seed:curSeed,cur:curWorld,edits:[...edits],meta:[...meta],tod,day:dayCount,spawn:sp,hostName:NET.name,saved:mpSaved[pl.name]||null});
   netTip('🌐 '+pl.name+' 加入了遊戲');netHud();return;}
  if(!pl)return;
  if(d.t==='st'){pl.tx=d.x;pl.ty=d.y;pl.tz=d.z;pl.tyaw=d.yaw;pl.pitch=d.p;pl.slot=d.s;pl.hp=d.hp;pl.stealthT=d.st?1:0;pl.bed=!!d.bed;pl.dead=!!d.dead;pl.sw=d.sw||0;pl.last=gameTime;}
  else if(d.t==='blk'){netApplyBlocks(d.a);netSendExcept(d,id);}
+ else if(d.t==='pdata'){mpSaved[pl.name]=d.d;}
  else if(d.t==='hit'){const m=mobs.find(q=>q.id===d.id);if(m&&!m.dead){NET.curHitter=id;hurtMob(m,d.dmg,d.kx||0,d.kz||0,d.kb);NET.curHitter=null;}}
  else if(d.t==='ignite'){igniteBomb(d.x,d.y,d.z,d.tm);}
  else if(d.t==='portal'){if(state!=='warp'&&portalCool<=0){netTip('🌀 '+pl.name+' 帶大家穿越時空門！');travel(d.target);}}
  else if(d.t==='nestbee'){if(getB(d.x,d.y,d.z)===B.NEST_HOME){const ex=d.px-(d.x+.5),ez=d.pz-(d.z+.5),el=Math.hypot(ex,ez)||1;const bee=spawnMob('bee',d.x+.5+ex/el*.9,d.y+.6,d.z+.5+ez/el*.9);bee.home={x:d.x,y:d.y,z:d.z};bee.angry=0;bee.friendly=true;}}
  else if(d.t==='fx'){netFx(d);netSendExcept(d,id);}
  else if(d.t==='boom'){netBoomFx(d);netSendExcept(d,id);}}
-function dropPlayer(id){const pl=NET.rp.get(id);if(!pl)return;NET.rp.delete(id);NET.conns.delete(id);if(pl.tag)pl.tag.remove();if(!NET.ended&&state!=='title')netTip('🌐 '+pl.name+' 離開了遊戲');netHud();}
+function dropPlayer(id){const pl=NET.rp.get(id);if(!pl)return;NET.rp.delete(id);NET.conns.delete(id);if(pl.tag)pl.tag.remove();if(!NET.ended&&state!=='title')saveGame();if(!NET.ended&&state!=='title')netTip('🌐 '+pl.name+' 離開了遊戲');netHud();}
 // ---------- 加入的人 ----------
 async function netJoin(){const code=($('netCode').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<5){netStatus('請輸入 5 碼的房間碼',true);return;}
  NET.name=netName();netStatus('連線元件載入中…');try{await loadPeer();}catch(e){netStatus('連線元件載入失敗，請確認有連上網路',true);return;}
@@ -1571,14 +1577,15 @@ async function netJoin(){const code=($('netCode').value||'').trim().toUpperCase(
  peer.on('error',e=>{if(e.type==='peer-unavailable')fail('找不到這個房間碼，請再確認一次');else if(!done&&!NET.on)fail('連線失敗（'+(e.type||'error')+'）');});
  peer.on('open',()=>{const conn=peer.connect(roomId(code),{serialization:'json',reliable:true});NET.conn=conn;
   conn.on('open',()=>{sendTo(conn,{t:'hello',name:NET.name});});
-  conn.on('data',d=>{if(d.t==='welcome'){clearTimeout(to);done=true;NET.code=code;clientStart(d);}else if(d.t==='full'){clearTimeout(to);fail('這個房間已經滿了（最多 4 人），或房主還沒開始遊戲');}else clientRecv(d);});
+  conn.on('data',d=>{d=unchunk('host',d);if(!d)return;if(d.t==='welcome'){clearTimeout(to);done=true;NET.code=code;clientStart(d);}else if(d.t==='full'){clearTimeout(to);fail('這個房間已經滿了（最多 4 人），或房主還沒開始遊戲');}else if(d.t==='dupname'){clearTimeout(to);fail('房間裡已經有人叫「'+NET.name+'」了，請換一個名字');}else clientRecv(d);});
   conn.on('close',()=>{if(NET.on&&NET.role==='client')netLost('房主結束了連線');});});}
 function clientStart(w){aInit();sfx('click');promo=false;NET.on=true;NET.role='client';NET.myId=w.id;NET.myCol=w.col;NET.ended=false;NET.rp.clear();NET.hprojs=[];NET.bombs=[];
  curSeed=w.seed;worldsData={};worldsData[w.cur]={edits:new Map(w.edits),meta:new Map(w.meta)};loadWorld(w.cur);portalT=0;portalCool=2;
  resetInv();flags={};kills=0;mobs=[];projs=[];parts=[];tracers=[];litBombs=[];nums.forEach(n=>n.el&&n.el.remove());nums=[];hero=null;
  tod=w.tod;dayCount=w.day;isNightPrev=sunY()<-.02;P.sleepT=0;P.bedWait=false;P.sleepMsg=false;$('sleepFx').classList.remove('on');[P.x,P.y,P.z]=w.spawn;P.vx=P.vy=P.vz=0;P.hp=20;P.yaw=0;P.pitch=-.1;P.slot=4;sub=[0,0,0,0];WP.triOut=false;WP.charging=false;bucketFill='';P.burnT=0;P.stealthT=0;stealthUses=5;
- $('netPanel').style.display='none';$('title').style.display='none';$('hud').style.display='block';if(isTouch)$('touch').style.display='block';state='play';hudHearts='';updHUD();lockPointer();netHud();
- banner('🌐 加入了 '+w.hostName+' 的世界','合作打怪！背包不會存檔，魔王最後一擊的人得到能力');}
+ const sv=w.saved;if(sv){Object.assign(inv,sv.inv||{});flags=sv.flags||{};kills=sv.kills||0;sub=sv.sub||sub;bucketFill=sv.bucketFill||'';P.slot=sv.slot??4;if(sv.p){P.hp=sv.p[4]||20;if(sv.w===w.cur){const[x,y,z,yaw]=sv.p;if(!collides(x,y,z,P.hw,P.h)){P.x=x;P.y=y;P.z=z;P.yaw=yaw;}}}}
+ $('netPanel').style.display='none';$('title').style.display='none';$('hud').style.display='block';if(isTouch)$('touch').style.display='block';state='play';hudHearts='';updHUD();lockPointer();netHud();saveT=20;
+ banner('🌐 加入了 '+w.hostName+' 的世界',sv?'歡迎回來！背包和進度已從房主的紀錄讀回':'合作打怪！你的背包和進度會存在房主的紀錄裡，下次用同樣的名字加入就能接著玩');}
 function clientRecv(d){
  if(d.t==='snap')netApplySnap(d);
  else if(d.t==='blk')netApplyBlocks(d.a);
@@ -1598,8 +1605,8 @@ function clientWorld(d){sfx('warp');const fx=$('portalFx');fx.style.transition='
  setTimeout(()=>{fx.style.transition='opacity .9s';fx.style.opacity=0;setTimeout(()=>fx.style.transition='',950);},250);
  const th=THEMES[curWorld];banner(th.name,th.sub);hudHearts='';updHUD();}
 function netLost(why){if(!NET.on)return;netShutdown();$('pause').style.display='none';$('dead').style.display='none';$('craft').style.display='none';startPromo();
- ioOpen('🌐 連線結束',why+'。<br>你在這個世界拿到的東西不會保留。','',[['好',ioClose]]);$('ioText').style.display='none';}
-function netShutdown(){NET.ended=true;if(isHost())netSend({t:'end'});const p=NET.peer;setTimeout(()=>{try{if(NET.conn)NET.conn.close();}catch(e){}try{p&&p.destroy();}catch(e){}},200);
+ ioOpen('🌐 連線結束',why+'。<br>你的背包和進度存在房主的紀錄裡，下次用同樣的名字加入就能接著玩。','',[['好',ioClose]]);$('ioText').style.display='none';}
+function netShutdown(){NET.ended=true;if(isHost())netSend({t:'end'});const p=NET.peer,cn=NET.conn;setTimeout(()=>{try{if(cn)cn.close();}catch(e){}try{p&&p.destroy();}catch(e){}},200);
  for(const pl of NET.rp.values())if(pl.tag)pl.tag.remove();NET.rp.clear();NET.conns.clear();NET.conn=null;NET.peer=null;NET.on=false;NET.role=null;NET.myId='host';NET.hprojs=[];NET.bombs=[];$('netBar').style.display='none';P.bedWait=false;}
 // ---------- 方塊同步 ----------
 function netApplyBlocks(a){NET.applying=true;try{for(const[x,y,z,b,mv]of a)setB(x,y,z,b,true,mv===null?undefined:mv);}finally{NET.applying=false;}}
