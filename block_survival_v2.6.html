@@ -169,7 +169,7 @@ function tn(x,y,s,c){const fx=x/16*c,fy=y/16*c,xi=Math.floor(fx),yi=Math.floor(f
  const h=(a,b)=>hash2(((a%c)+c)%c,((b%c)+c)%c,s);const A=h(xi,yi),B=h(xi+1,yi),C=h(xi,yi+1),D=h(xi+1,yi+1);return A+(B-A)*u+(C-A)*v+(A-B-C+D)*u*v;}
 
 // =================== 程序貼圖（像素風格） ===================
-const atlas=document.createElement('canvas');atlas.width=256;atlas.height=128;const AX=atlas.getContext('2d');
+const atlas=document.createElement('canvas');atlas.width=256;atlas.height=256;const AX=atlas.getContext('2d');
 let tr=mulberry32(9127);
 const c255=v=>v<0?0:v>255?255:v|0;
 function paint(t,f){const ox=(t%16)*16,oy=(t>>4)*16,im=AX.createImageData(16,16);
@@ -179,7 +179,7 @@ const jit=(c,v)=>{const k=(tr()*2-1)*v;return[c[0]+k,c[1]+k,c[2]+k];};
 const shadeC=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 const T={GRASS_T:0,GRASS_S:1,DIRT:2,STONE:3,COBBLE:4,SAND:5,LOG_S:6,LOG_T:7,LEAVES:8,PLANKS:9,COAL:10,IRON:11,GOLD:12,CRYSTAL:13,WATER:14,BEDROCK:15,GLASS:16,TORCH_S:17,TORCH_T:18,CRACK:19,
  Z_FACE:23,Z_SKIN:24,Z_SHIRT:25,Z_PANTS:26,S_FACE:27,BONE:28,B_FACE:29,B_BODY:30,B_LEG:31,FIRE:32,SMOKE:33,METAL_D:34,METAL_L:35,TRI:36,BOW:37,STRING:38,GREN:39,SHAFT:40,FEATHER:41,TRACER:42,SKIN:43,SLEEVE:44,WHITE:45,GOLDT:46,BLACK:47,
- I_GUN:48,I_TRI:49,I_BOW:50,I_GREN:51,I_PICK:52,I_COAL:53,I_IRON:54,I_GOLD:55,I_CRYS:56,I_APPLE:57,I_GAPPLE:58,I_AMMO:59,I_ARROW:60,H_FULL:61,H_HALF:62,H_EMPTY:63,I_ARMOR:64,I_SUN:65,I_MOON:66,HAIR:67,JEANS:68,P_FACE:69,I_TORCH:70,A_EMPTY:71,MOSS:72,RED_EYE:73,LAVA:74,HARD:75,I_BUCKET:76,I_WBUCKET:77,I_LBUCKET:78,BRICKS:79,DOOR_LO:80,DOOR_UP:81,BEE_ABD:82,BEE_THO:83,BEE_HEAD:84,BEE_EYE:85,BEE_WING:86,NEST_S:87,NEST_T:88,I_HONEY:89,I_DOOR:90,I_WSTAIR:91,I_BSTAIR:92,BOMB_S:93,BOMB_T:94,I_BOMB:95,I_BEEBODY:96,I_BEEDECO:97,SNOW:98,ICE:99,PUMPKIN_S:100,PUMPKIN_T:101,MELON_S:102,MELON_T:103,FLOWER_P:104,FLOWER_Y:105,MUSH:106,STEM:107,PFRAME:108,PORT_SP:109,PORT_SU:110,PORT_AU:111,PORT_WI:112,PORT_HOME:113,LEAVES2:114,LEAVES3:115,I_MELON:116,I_PUMPKIN:117,CRAB:118,FUR:119,NEST_E:120,I_NESTBEE:121,I_NESTEMPTY:122,I_FLOWERP:123,I_FLOWERY:124,BED_QUILT:125,BED_PILLOW:126,I_BED:127,PORT_PI:20,COAT:21,BANDANA:22};
+ I_GUN:48,I_TRI:49,I_BOW:50,I_GREN:51,I_PICK:52,I_COAL:53,I_IRON:54,I_GOLD:55,I_CRYS:56,I_APPLE:57,I_GAPPLE:58,I_AMMO:59,I_ARROW:60,H_FULL:61,H_HALF:62,H_EMPTY:63,I_ARMOR:64,I_SUN:65,I_MOON:66,HAIR:67,JEANS:68,P_FACE:69,I_TORCH:70,A_EMPTY:71,MOSS:72,RED_EYE:73,LAVA:74,HARD:75,I_BUCKET:76,I_WBUCKET:77,I_LBUCKET:78,BRICKS:79,DOOR_LO:80,DOOR_UP:81,BEE_ABD:82,BEE_THO:83,BEE_HEAD:84,BEE_EYE:85,BEE_WING:86,NEST_S:87,NEST_T:88,I_HONEY:89,I_DOOR:90,I_WSTAIR:91,I_BSTAIR:92,BOMB_S:93,BOMB_T:94,I_BOMB:95,I_BEEBODY:96,I_BEEDECO:97,SNOW:98,ICE:99,PUMPKIN_S:100,PUMPKIN_T:101,MELON_S:102,MELON_T:103,FLOWER_P:104,FLOWER_Y:105,MUSH:106,STEM:107,PFRAME:108,PORT_SP:109,PORT_SU:110,PORT_AU:111,PORT_WI:112,PORT_HOME:113,LEAVES2:114,LEAVES3:115,I_MELON:116,I_PUMPKIN:117,CRAB:118,FUR:119,NEST_E:120,I_NESTBEE:121,I_NESTEMPTY:122,I_FLOWERP:123,I_FLOWERY:124,BED_QUILT:125,BED_PILLOW:126,I_BED:127,PORT_PI:128,COAT:129,BANDANA:130};
 function dirtC(x,y){const n=tn(x,y,21,4),c=jit([118+n*34,82+n*24,54+n*18],8);return tr()<.05?[c[0]+24,c[1]+18,c[2]+12]:c;}
 function stoneC(x,y,s){const n=tn(x,y,s,4)*.6+tn(x,y,s+3,8)*.4,v=102+n*48+(tr()*10-5);return[v,v,v+4];}
 function makeTextures(){
@@ -639,7 +639,7 @@ function basisFromDir(d){const l=Math.hypot(d[0],d[1],d[2])||1,z=[d[0]/l,d[1]/l,
  return[x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2]];}
 
 // =================== 區塊網格 ===================
-const tileUV=t=>[(t%16)/16,(t>>4)/8];
+const tileUV=t=>[(t%16)/16,(t>>4)/16];
 const IN=0.002;
 const FACES=[{n:[1,0,0],a:0,u:2,v:1,sh:.8},{n:[-1,0,0],a:0,u:2,v:1,sh:.8},{n:[0,1,0],a:1,u:0,v:2,sh:1},{n:[0,-1,0],a:1,u:0,v:2,sh:.52},{n:[0,0,1],a:2,u:0,v:1,sh:.66},{n:[0,0,-1],a:2,u:0,v:1,sh:.66}];
 const AOL=[.46,.64,.82,1];
@@ -667,7 +667,7 @@ function buildChunk(c){let mn=0,wn=0;const x0=c.cx*CS,z0=c.cz*CS;const p=[0,0,0]
    for(let k=0;k<4;k++){const cu=cs[k][0],cvv=cs[k][1];const v=[x,y,z];v[F.a]+=F.n[F.a]>0?1:0;v[F.u]+=cu;v[F.v]+=cvv;
     if(waterTop&&v[1]>y+.5)v[1]-=.12;
     let tu=cu,tv=cvv;if(F.v===1)tv=1-cvv;if(fi===1||fi===4)tu=1-cu;
-    verts.push([v[0],v[1],v[2],u0+(IN+tu*(1-2*IN))/16,v0+(IN+tv*(1-2*IN))/8,F.sh*AOL[ao[k]]+(glow?2:0)]);}
+    verts.push([v[0],v[1],v[2],u0+(IN+tu*(1-2*IN))/16,v0+(IN+tv*(1-2*IN))/16,F.sh*AOL[ao[k]]+(glow?2:0)]);}
    const order=(ao[0]+ao[2]<ao[1]+ao[3])?[1,2,3,1,3,0]:[0,1,2,0,2,3];
    if(water){WB=grow(WB,wn+36);for(const o of order){WB.set(verts[o],wn);wn+=6;}}
    else{MB=grow(MB,mn+36);for(const o of order){MB.set(verts[o],mn);mn+=6;}}
@@ -724,7 +724,7 @@ function boxInto(E,R,c,hx,hy,hz,tiles,light,emis){
   const vs=[];
   for(let k=0;k<4;k++){const l=[0,0,0];l[a]=sg*h[a];l[ua]=cs[k][0]*h[ua];l[va]=cs[k][1]*h[va];const w=M3.ap(R,l);
    let tu=(cs[k][0]+1)/2,tv=(cs[k][1]+1)/2;if(va===1)tv=1-tv;if((a===2&&sg<0)||(a===0&&sg<0))tu=1-tu;
-   vs.push([c[0]+w[0],c[1]+w[1],c[2]+w[2],u0+(IN+tu*(1-2*IN))/16,v0+(IN+tv*(1-2*IN))/8,s]);}
+   vs.push([c[0]+w[0],c[1]+w[1],c[2]+w[2],u0+(IN+tu*(1-2*IN))/16,v0+(IN+tv*(1-2*IN))/16,s]);}
   for(const o of[0,1,2,0,2,3]){E.buf.set(vs[o],E.n);E.n+=6;}}}
 
 // 雲（週期性圖樣，緩緩飄動）
@@ -733,7 +733,7 @@ function buildClouds(){const E={buf:new Float32Array(1<<17),n:0};const P=16;
   boxInto(E,M3.I(),[i*8+4,84,j*8+4],4,1.4,4,T.WHITE,1.05,false);}
  gl.bindBuffer(gl.ARRAY_BUFFER,cloudBuf);gl.bufferData(gl.ARRAY_BUFFER,E.buf.subarray(0,E.n),gl.STATIC_DRAW);cloudN=E.n/6;}
 function buildOcean(){const E={buf:new Float32Array(4096),n:0};const y=SEA+.88,[u0,v0]=tileUV(T.WATER);const S=500;
- const q=(x0,z0,x1,z1)=>{const vs=[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]].map(p=>[...p,u0+.03/16,v0+.03/8,1]);for(const o of[0,1,2,0,2,3]){E.buf.set(vs[o],E.n);E.n+=6;}};
+ const q=(x0,z0,x1,z1)=>{const vs=[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]].map(p=>[...p,u0+.03/16,v0+.03/16,1]);for(const o of[0,1,2,0,2,3]){E.buf.set(vs[o],E.n);E.n+=6;}};
  q(-S,-S,W+S,0);q(-S,D,W+S,D+S);q(-S,0,0,D);q(W,0,W+S,D);
  gl.bindBuffer(gl.ARRAY_BUFFER,oceanBuf);gl.bufferData(gl.ARRAY_BUFFER,E.buf.subarray(0,E.n),gl.STATIC_DRAW);oceanN=E.n/6;}
 buildClouds();buildOcean();
@@ -946,22 +946,34 @@ const BOSS={spring:{name:'櫻花樹精',hp:240,h:3.4,hw:.85,sp:2.3,orb:T.FLOWER_
  autumn:{name:'南瓜騎士',hp:240,h:3.1,hw:.8,sp:2.5,orb:T.PUMPKIN_S,power:'blastProof',pname:'耐炸能力',pdesc:'任何爆炸都傷不到你'},
  winter:{name:'冰霜雪怪',hp:260,h:3.3,hw:.95,sp:2.4,orb:T.ICE,power:'stealth',pname:'隱身能力',pdesc:'晚上按 G（平板按「隱身」）隱身 10 秒，每晚 5 次'},
  pirate:{name:'海盜船長',hp:300,h:2.6,hw:.55,sp:2.8,orb:T.METAL_D,loot:[['hook',1],['phat',1]],pname:'海盜船長帽和虎克船長的勾子',pdesc:''}};
-const SEASONS=['spring','summer','autumn','winter'];
+const SEASONS=['spring','summer','autumn','winter'];for(const k in BOSS)BOSS[k].sp*=1.15;
 const ATK=()=>flags.atkUp?1.5:1;
 let bossNight={spawned:false,t:30},stealthUses=5;
 function spawnBoss(kind,cx,cz,promoHp){for(let k=0;k<40;k++){const a=Math.random()*6.283,r=14+Math.random()*8;const x=Math.floor(cx+Math.cos(a)*r),z=Math.floor(cz+Math.sin(a)*r);
   if(x<3||z<3||x>=W-3||z>=D-3)continue;const y=topY(x,z),b=getB(x,y,z);if(!isSolid(b)||BI[b].leaf||y<SEA)continue;let ok=true;for(let yy=1;yy<=4&&ok;yy++)if(isSolid(getB(x,y+yy,z)))ok=false;if(!ok)continue;
   return spawnBossAt(kind,x+.5,y+1,z+.5,promoHp);}return null;}
-function spawnBossAt(kind,x,y,z,promoHp){{const D_=BOSS[kind];const m=spawnMob('boss',x,y,z);m.kind=kind;m.max=promoHp||D_.hp;m.hp=promoHp?promoHp:Math.min(D_.hp,flags['bossHp_'+kind]||D_.hp);m.h=D_.h;m.hw=D_.hw;m.cd=2;m.orbCd=3;m.wind=0;
+function spawnBossAt(kind,x,y,z,promoHp){{const D_=BOSS[kind];const m=spawnMob('boss',x,y,z);m.kind=kind;const HP=Math.round(D_.hp*1.25);m.max=promoHp||HP;m.hp=promoHp?promoHp:Math.min(HP,flags['bossHp_'+kind]||HP);m.leapCd=3;m.unreach=0;m.h=D_.h;m.hw=D_.hw;m.cd=2;m.orbCd=3;m.wind=0;
   if(state==='play'){banner('⚠ '+D_.name+' 出現了！','一擊會打掉你一半的血！打倒牠可以得到「'+D_.pname+'」');}sfx(kind==='pirate'?'pirateLaugh':'bossRoar',[m.x,m.y+2,m.z]);shake(.4,.8);return m;}}
 function bossRelocate(m){if(m.kind==='pirate'){m.x=CAPT_SPOT.x;m.y=CAPT_SPOT.y;m.z=CAPT_SPOT.z;m.vx=m.vy=m.vz=0;m.wind=0;return;}const t=promo?hero:P;if(!t)return;for(let k=0;k<40;k++){const a=Math.random()*6.283,r=18+Math.random()*6;const x=Math.floor(t.x+Math.cos(a)*r),z=Math.floor(t.z+Math.sin(a)*r);if(x<3||z<3||x>=W-3||z>=D-3)continue;const y=topY(x,z);if(y<SEA||!isSolid(getB(x,y,z)))continue;m.x=x+.5;m.y=y+1;m.z=z+.5;m.vx=m.vy=m.vz=0;m.wind=0;return;}}
-function bossAI(m,dt,dist,dy,tg){const D_=BOSS[m.kind];m.cd-=dt;m.orbCd-=dt;m.snd-=dt;if(m.snd<=0){m.snd=6+Math.random()*5;sfx('bossRoar',[m.x,m.y+2,m.z]);}
+// 魔王跳躍：打不到你（你在樓上／樓下、牠被擋住）時，會高高跳到你旁邊，落地時震地
+function bossLeapSpot(m,tg){for(let k=0;k<72;k++){const a=k*0.7+Math.random()*.3,r=1.6+(k%8)*.8;const x=Math.floor(tg.x+Math.cos(a)*r),z=Math.floor(tg.z+Math.sin(a)*r);
+  for(let y=Math.floor(tg.y)+2;y>=Math.floor(tg.y)-4;y--){if(!isSolid(getB(x,y-1,z))||isLiquid(getB(x,y,z)))continue;if(!collides(x+.5,y,z+.5,m.hw,m.h))return[x+.5,y,z+.5];}}return null;}
+function bossLeapStep(m,dt){m.leapT-=dt;const k=Math.min(1,1-m.leapT/m.leapD);m.x=lerp(m.l0[0],m.l1[0],k);m.z=lerp(m.l0[2],m.l1[2],k);m.y=lerp(m.l0[1],m.l1[1],k)+Math.sin(k*Math.PI)*m.lh;m.vx=m.vy=m.vz=0;m.walk+=dt*3;
+ if(Math.random()<dt*20)burst(m.x,m.y+.3,m.z,T.SMOKE,1,1,{size:.18,life:.5,g:-1,spread:.4});
+ if(m.leapT<=0){m.leapT=0;m.leaping=false;[m.x,m.y,m.z]=m.l1;m.onGround=true;sfx('bossSlam',[m.x,m.y,m.z]);shake(.45,.5);dlight(m.x,m.y+.5,m.z,10,2,.3);
+  burst(m.x,m.y+.2,m.z,T.SMOKE,26,8,{size:.24,life:.8,g:-1,spread:2});const ps=NET.on?netPlayers():(state==='play'?[P]:(hero?[hero]:[]));
+  for(const q of ps){const d=Math.hypot(q.x-m.x,q.z-m.z);if(d<3.6&&Math.abs(q.y-m.y)<2.5&&q!==hero)hurtRef(q,8,m.x,m.z,9);}}}
+function bossAI(m,dt,dist,dy,tg){const D_=BOSS[m.kind];m.cd-=dt;m.orbCd-=dt;m.leapCd=(m.leapCd||0)-dt;
+ const blocked=(Math.abs(dy)>2.2&&dist<16)||m.stuck>.9||(dist<8&&!los(m,tg));m.unreach=blocked?(m.unreach||0)+dt:Math.max(0,(m.unreach||0)-dt*2);
+ if(m.unreach>1.3&&m.leapCd<=0&&m.wind<=0){const sp=bossLeapSpot(m,tg);if(sp){m.leaping=true;m.leapD=.95;m.leapT=.95;m.l0=[m.x,m.y,m.z];m.l1=sp;m.lh=Math.max(2.2,sp[1]-m.y+2.6);m.leapCd=4.5;m.unreach=0;sfx('bossWind',[m.x,m.y+2,m.z]);if(m.kind==='pirate')sfx('pirateLaugh',[m.x,m.y+2,m.z]);return 0;}m.leapCd=1.2;}
+ if(m.burstN>0){m.burstT-=dt;if(m.burstT<=0){m.burstN--;m.burstT=.28;bossShoot(m,tg);}}m.snd-=dt;if(m.snd<=0){m.snd=6+Math.random()*5;sfx('bossRoar',[m.x,m.y+2,m.z]);}
  if(m.wind>0){m.wind-=dt;if(m.wind<=0){m.atk=.45;sfx('bossSlam',[m.x,m.y,m.z]);shake(.35,.4);burst(m.x+Math.sin(m.yaw)*1.5,m.y+.2,m.z+Math.cos(m.yaw)*1.5,T.SMOKE,16,6,{size:.2,life:.7,g:-1,spread:1.5});
    if((state==='play'||NET.on)&&dist<3.1+m.hw&&Math.abs(dy)<2.6)hurtRef(NET.on?tg:P,10,m.x,m.z,10);}return 0;}
  if(dist<2.5+m.hw&&Math.abs(dy)<2.6&&m.cd<=0){m.wind=.7;m.cd=2;sfx('bossWind',[m.x,m.y+2,m.z]);return 0;}
- if(m.orbCd<=0&&dist>5&&dist<24){m.orbCd=4+Math.random()*2.5;const o=[m.x+Math.sin(m.yaw)*m.hw,m.y+m.h*.72,m.z+Math.cos(m.yaw)*m.hw],t=[tg.x,tg.y+1.2,tg.z],L=Math.hypot(t[0]-o[0],t[1]-o[1],t[2]-o[2]);
-  projs.push({type:'orb',kind:m.kind,tgRef:tg,x:o[0],y:o[1],z:o[2],vx:(t[0]-o[0])/L*12,vy:(t[1]-o[1])/L*12,vz:(t[2]-o[2])/L*12,life:4,spin:0});sfx('orbShoot',o);m.atk=.3;}
+ if(m.orbCd<=0&&Math.hypot(dist,dy)>3.5&&dist<32){const far=m.unreach>.3||Math.abs(dy)>2;m.orbCd=far?1.8+Math.random():2.6+Math.random()*1.6;m.burstN=(m.kind==='pirate'?3:far?2:1)-1;m.burstT=.28;bossShoot(m,tg);}
  return dist>1.8+m.hw?D_.sp:0;}
+function bossShoot(m,tg){if(!tg)return;const sp=m.kind==='pirate'?17:13;const o=[m.x+Math.sin(m.yaw)*m.hw,m.y+m.h*.72,m.z+Math.cos(m.yaw)*m.hw],t=[tg.x+(tg.vx||0)*.25,tg.y+1.2,tg.z+(tg.vz||0)*.25],L=Math.hypot(t[0]-o[0],t[1]-o[1],t[2]-o[2])||1;
+ projs.push({type:'orb',kind:m.kind,tgRef:tg,ghost:!los(m,tg),x:o[0],y:o[1],z:o[2],vx:(t[0]-o[0])/L*sp,vy:(t[1]-o[1])/L*sp,vz:(t[2]-o[2])/L*sp,life:4,spin:0});sfx(m.kind==='pirate'?'gun':'orbShoot',o);m.atk=.3;}
 function orbHit(p){const k=p.kind;burst(p.x,p.y,p.z,BOSS[k].orb,14,6,{em:k!=='autumn',size:.08,life:.6});sfx('orbHit',[p.x,p.y,p.z]);
  if(k==='autumn'){explode(p.x,p.y,p.z,2.4,9,false);return;}
  for(const q of(NET.on?netPlayers():(state==='play'?[P]:[])))if(Math.hypot(q.x-p.x,q.y+1-p.y,q.z-p.z)<1.4)hurtRef(q,4,p.x,p.z,3,k==='summer'?'burn':k==='winter'?'slow':null);}
@@ -1049,6 +1061,7 @@ function updateMobs(dt){if(isClient()){netClientMobs(dt);return;}const tgt0=stat
   else if(m.type==='boom'){if(dist<2.7&&Math.abs(dy)<2){if(m.fuse===0){m.fuseNode=sfx('fuse',[m.x,m.y,m.z]);}m.fuse+=dt;want=0;}else if(m.fuse>0){if(dist>4.5){m.fuse=Math.max(0,m.fuse-dt*2);if(m.fuse===0&&m.fuseNode){try{m.fuseNode.stop();}catch(e){}m.fuseNode=null;}}else m.fuse+=dt;want=sp*.3;}else want=sp;
    if(m.fuse>=1.5){m.hp=0;m.dead=.01;if(m.fuseNode)m.fuseNode.stop();m.fuseNode=null;explode(m.x,m.y+.6,m.z,3.2,state==='play'?16:12,false);continue;}}
   if(want!==0||m.type!=='skel'){const tx=dirx*want,tz=dirz*want;m.vx=lerp(m.vx,tx,Math.min(1,dt*(m.onGround?8:2)));m.vz=lerp(m.vz,tz,Math.min(1,dt*(m.onGround?8:2)));}}
+  if(m.leaping){bossLeapStep(m,dt);if(m.atk)m.atk=Math.max(0,m.atk-dt);continue;}
   const mb=getB(Math.floor(m.x),Math.floor(m.y+.3),Math.floor(m.z));const inW=isLiquid(mb);
   if(m.type==='zombie'&&(mb===B.WATER||getB(Math.floor(m.x),Math.floor(m.y+1.2),Math.floor(m.z))===B.WATER)){
    m.hp=0;m.flash=.2;burst(m.x,m.y+.6,m.z,T.WATER,22,6,{size:.08,life:.8,lift:3});burst(m.x,m.y+.4,m.z,T.WHITE,10,2,{size:.06,life:1,g:-3,spread:.8});
@@ -1057,6 +1070,7 @@ function updateMobs(dt){if(isClient()){netClientMobs(dt);return;}const tgt0=stat
   m.vy-=(inW?8:28)*dt;if(inW)m.vy=Math.max(m.vy,-2)+(m.y<SEA+.3?12*dt:0);
   const hv=Math.hypot(m.vx,m.vz);
   moveEnt(m,dt);
+  if(m.hitWall&&m.type==='boss'&&!m.onGround){const px=-Math.cos(m.yaw)*m.side,pz=Math.sin(m.yaw)*m.side;m.vx+=px*4*dt;m.vz+=pz*4*dt;}
   if(m.hitWall&&m.onGround){m.vy=m.type==='boss'?(m.stuck>1.2?14:10):8.6;m.stuck+=dt;if(m.stuck>2.5){m.side*=-1;m.stuck=0;}}else m.stuck=Math.max(0,m.stuck-dt);
   m.walk+=hv*dt*2.2;
   m.snd-=dt;if(m.snd<=0){m.snd=4+Math.random()*5;if(m.type==='zombie')sfx('zGroan',[m.x,m.y+1.5,m.z]);else if(m.type==='skel'||m.type==='pskel')sfx('rattle',[m.x,m.y+1.5,m.z]);}
@@ -1223,7 +1237,7 @@ function updateProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
  else if(p.type==='orb'){p.life-=dt;p.spin+=dt*8;const tg=NET.on?p.tgRef:(state==='play'?P:hero);if(tg&&!(tg.stealthT>0)){const t=[tg.x-p.x,tg.y+1.1-p.y,tg.z-p.z],L=Math.hypot(...t)||1,sp=Math.hypot(p.vx,p.vy,p.vz);p.vx=lerp(p.vx,t[0]/L*sp,dt*.9);p.vy=lerp(p.vy,t[1]/L*sp,dt*.9);p.vz=lerp(p.vz,t[2]/L*sp,dt*.9);}
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(Math.random()<.7)burst(p.x,p.y,p.z,BOSS[p.kind].orb,1,.6,{em:true,size:.05,life:.4,g:0});
   const hitP=NET.on?netPlayers().some(q=>Math.hypot(q.x-p.x,q.y+1-p.y,q.z-p.z)<.9):state==='play'?Math.hypot(P.x-p.x,P.y+1-p.y,P.z-p.z)<.9:(hero&&Math.hypot(hero.x-p.x,hero.y+1-p.y,hero.z-p.z)<.9);
-  if(p.life<=0||hitP||isSolid(getB(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)))){projs.splice(i,1);orbHit(p);}}
+  if(p.life<=0||hitP||(!p.ghost&&isSolid(getB(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))))){projs.splice(i,1);orbHit(p);}}
  else if(p.type==='gren'){p.fuse-=dt;p.vy-=24*dt;p.spin+=dt*10;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt,nz=p.z+p.vz*dt;const sol=(x,y,z)=>isSolid(getB(Math.floor(x),Math.floor(y),Math.floor(z)));
   let bounced=false;if(sol(nx,p.y,p.z)){p.vx*=-.45;bounced=true;}else p.x=nx;if(sol(p.x,p.y,nz)){p.vz*=-.45;bounced=true;}else p.z=nz;
   if(sol(p.x,ny,p.z)){if(Math.abs(p.vy)>2)bounced=true;p.vy*=-.38;p.vx*=.7;p.vz*=.7;}else p.y=ny;if(bounced&&p.bounce<6){p.bounce++;sfx('tick',[p.x,p.y,p.z]);}
