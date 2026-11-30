@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麥塊皮膚產生器</title>
+<style>
+:root{--bg:#1b1d22;--panel:#25282f;--panel2:#2f333b;--line:#3c414b;--text:#e8eaee;--dim:#9aa1ad;--accent:#5fbf4a;--accent2:#3f8f30;--warn:#e0b04a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:14px}
+header{padding:12px 20px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#15171b;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;letter-spacing:1px}
+header .sub{color:var(--dim)}
+.logo{width:28px;height:28px;background:
+ linear-gradient(#6b4a2b 0 0) 0 0/100% 35% no-repeat,
+ linear-gradient(#4f9a3a 0 0) 0 0/100% 100% no-repeat;border:2px solid #000;box-shadow:inset 0 -6px 0 #3a7a2a}
+main{display:grid;grid-template-columns:minmax(300px,1.05fr) 330px minmax(330px,1fr);gap:14px;padding:14px;align-items:start}
+@media(max-width:1150px){main{grid-template-columns:1fr 1fr}#cOut{grid-column:1/-1}}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:10px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:#bfe6b4}
+.drop{display:block;border:2px dashed #4b5260;border-radius:8px;padding:14px;text-align:center;cursor:pointer;color:var(--dim);transition:.15s}
+.drop b{color:var(--accent)}
+.drop.over,.drop:hover{border-color:var(--accent);background:#2a3329}
+.status{margin-top:8px;padding:6px 10px;border-radius:6px;background:var(--panel2);color:var(--dim);font-size:13px}
+.status.busy{color:var(--warn)}
+.status.ok{color:#9be08a}
+.status.bad{color:#f08a7a}
+.srcwrap{position:relative;margin-top:10px;background:repeating-conic-gradient(#30333a 0 25%,#282b31 0 50%) 0 0/16px 16px;border-radius:8px;min-height:120px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+#src{max-width:100%;max-height:560px;display:block}
+#src.picking{cursor:crosshair;outline:2px solid var(--warn)}
+.empty{color:var(--dim);padding:30px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.row>label:first-child{width:86px;flex:none;color:var(--dim)}
+.row input[type=range]{flex:1}
+.row .val{width:38px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+select,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+select{flex:1;min-width:0}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+label.btn{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer}
+label.btn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent2);border-color:var(--accent);font-weight:bold}
+button.primary:hover{background:var(--accent)}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;color:var(--text);cursor:pointer}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sw{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.sw span{flex:1;font-size:13px}
+.sw input[type=color]{width:34px;height:26px;border:none;padding:0;background:none;cursor:pointer}
+.sw button{padding:2px 6px;font-size:12px}
+.sw.active{border-color:var(--warn)}
+.sec{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.sec h3{font-size:13px;margin:0 0 6px;color:var(--dim);font-weight:normal}
+#stage{height:430px;perspective:1100px;display:flex;align-items:center;justify-content:center;cursor:grab;user-select:none;touch-action:none;
+ background:radial-gradient(ellipse at 50% 85%,#344a2e 0,#22262c 60%);border-radius:8px;overflow:hidden}
+#stage:active{cursor:grabbing}
+#model{position:relative;width:0;height:0;transform-style:preserve-3d}
+.part{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.face{position:absolute;image-rendering:pixelated;backface-visibility:hidden}
+.hideOver .over{display:none}
+.texwrap{display:flex;gap:14px;align-items:flex-start;margin-top:12px;flex-wrap:wrap}
+#texView{width:256px;height:256px;image-rendering:pixelated;background:repeating-conic-gradient(#3a3d44 0 25%,#2c2f35 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:4px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+details{margin-top:12px;background:var(--panel2);border-radius:8px;padding:8px 12px;color:var(--dim);line-height:1.7}
+details summary{cursor:pointer;color:var(--text)}
+details b{color:var(--text)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--accent);padding:10px 18px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+.note{font-size:12px;color:var(--dim);margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"></div>
+ <h1>麥塊皮膚產生器</h1>
+ <span class="sub">丟一張角色圖或真人照片 → AI 找出頭髮、臉、衣服和身體骨架 → 產生 64×64 Minecraft 皮膚</span>
+</header>
+
+<main>
+<!-- ① 圖片 -->
+<section class="card" id="cSrc">
+ <h2>① 角色圖片</h2>
+ <label class="drop" id="drop">
+  <input type="file" id="file" accept="image/*" hidden>
+  <b>點這裡選圖片</b>，或把圖片拖進來、Ctrl+V 貼上<br>
+  <small>照片、插圖，或現成的 Minecraft 皮膚圖（尺寸不對、AI 畫的也可以，會自動校正）</small>
+ </label>
+ <div class="btns"><label class="btn"><input type="file" id="fileSkin" accept="image/*" hidden><span>📥 當作皮膚圖載入</span></label><label class="btn"><input type="file" id="fileFig" accept="image/*" hidden><span>🧍 當作方塊人正背面圖載入</span></label></div>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" id="useAI" checked>AI 人物辨識（照片必開；第一次要下載約 20MB 模型，需要網路）</label>
+ <div class="status" id="status">還沒有圖片，右邊先顯示預設角色</div>
+ <div class="srcwrap"><canvas id="src" hidden></canvas><div class="empty" id="srcEmpty">把圖片放進來</div></div>
+ <div class="legend" id="legend" hidden><span><i style="background:#ff5a5a"></i>頭髮</span><span><i style="background:#ffd24a"></i>臉</span><span><i style="background:#ff9a3c"></i>身體皮膚</span><span><i style="background:#4aa8ff"></i>衣服</span><span><i style="background:#b46bff"></i>配件</span><span><i style="background:#5fff5f"></i>骨架點</span></div>
+ <div class="note" id="pickHint" hidden>🎯 吸管模式：點圖片上的顏色（按 Esc 取消）</div>
+
+ <div class="sec">
+  <h3>區域分界（黃線：頭／上身／腿／鞋；AI 會自動對準，調整後會重新抓顏色）</h3>
+  <div class="row"><label>人物比例</label>
+   <select id="preset">
+    <option value="anime">動漫／遊戲角色（頭稍大）</option>
+    <option value="real">真人比例（頭小）</option>
+    <option value="chibi">Q 版（大頭）</option>
+    <option value="bust">半身照／大頭照</option>
+   </select></div>
+  <div class="row"><label>頭部到</label><input type="range" id="sHead" min="5" max="80" value="24"><span class="val" id="vHead"></span></div>
+  <div class="row"><label>上身到</label><input type="range" id="sTorso" min="10" max="100" value="58"><span class="val" id="vTorso"></span></div>
+  <div class="row"><label>鞋子從</label><input type="range" id="sShoe" min="20" max="100" value="91"><span class="val" id="vShoe"></span></div>
+  <div class="row" id="tolRow"><label>背景容差</label><input type="range" id="tol" min="5" max="130" value="42"><span class="val" id="vTol"></span></div>
+  <label class="chk"><input type="checkbox" id="showMask">顯示 AI 分區（標示色，不是原色）</label>
+  <button id="reanalyze">重新抓特徵</button>
+  <button id="manualBtn">✋ 手動框選</button>
+  <button id="assembleBtn">🧩 零件拼貼</button>
+  <button id="backBoxBtn" hidden>＋／－ 背面框</button>
+  <div class="status" id="manualHint" hidden></div>
+  <div class="note">青色框＝「照片貼圖」實際取樣的範圍（身體、手臂、腿、臉）。</div>
+ </div>
+ <div class="sec" id="genSec">
+  <h3 style="color:#bfe6b4;font-size:14px">✨ AI 一鍵生圖（用你自己的 Gemini／ChatGPT 帳號，免費）</h3>
+  <div class="row"><label>要生成</label><select id="genKind"><option value="turn">正面＋背面方塊人（推薦，最穩定）</option><option value="sheet">皮膚展開圖（AI 常排錯，不穩定）</option></select></div>
+  <div class="row"><label>交給</label><select id="genTarget"><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option><option value="genspark">Genspark</option><option value="vidogrid">VidoGrid</option></select></div>
+  <textarea id="aiPrompt" style="width:100%;height:120px;background:#1d2026;color:#e8eaee;border:1px solid #3c414b;border-radius:6px;padding:6px;font:inherit;font-size:13px"></textarea>
+  <div class="btns"><button class="primary" id="oneclick">✨ 一鍵生圖</button><button id="copyPrompt">📋 只複製指令</button></div>
+  <div class="note">會把左邊這張照片和指令自動送到 AI 網站。生成好之後，在圖片上按右鍵「複製圖片」，回到這頁按 <b>Ctrl+V</b>，皮膚圖會自動校正成正確尺寸。</div>
+  <div class="status bad" id="install" hidden>沒有偵測到自動生圖腳本。請用桌面的「啟動麥塊皮膚產生器」打開這頁，並在 Tampermonkey 安裝或更新 <a href="/sbhelper-gemini.user.js" target="_blank" style="color:#9be08a">生圖小幫手腳本</a>（已裝過的按「更新」），再重新整理這頁。</div>
+ </div>
+</section>
+
+<!-- ② 特徵 -->
+<section class="card" id="cOpt">
+ <h2>② 抓到的特徵（可以手動改）</h2>
+ <div class="pal" id="pal"></div>
+ <div class="note">按「🎯」再點左邊圖片，可以直接吸取那個顏色。</div>
+
+ <div class="sec">
+  <h3>造型</h3>
+  <div class="row"><label>手臂模型</label><select id="oSlim"><option value="0">經典 Steve（4 格粗）</option><option value="1">纖細 Alex（3 格細）</option></select></div>
+  <div class="row"><label>畫法</label><select id="oMode"><option value="photo">照片貼圖（依骨架取樣，最像原圖）</option><option value="pixel">像素畫風（只用代表色，最乾淨）</option><option value="project">簡易投影（插圖、沒有骨架時用）</option><option value="skin">現成皮膚（校正後原樣使用）</option></select></div>
+  <div class="row"><label>色彩加強</label><input type="range" id="oBoost" min="0" max="60" value="20"><span class="val" id="vBoost"></span></div>
+  <div class="row"><label>髮長</label><select id="oHair"><option value="short">短髮</option><option value="medium">中長髮</option><option value="long">長髮（披到背）</option></select></div>
+  <div class="row"><label>瀏海</label><select id="oFringe"><option value="blunt">齊瀏海</option><option value="side">旁分</option><option value="center">中分</option><option value="none">短刺／無瀏海</option></select></div>
+  <div class="row"><label>眼睛</label><select id="oEye"><option value="classic">經典（眼白＋瞳孔）</option><option value="big">大眼（兩格高）</option><option value="dot">豆豆眼</option></select></div>
+  <div class="row"><label>上衣樣式</label><select id="oShirt"><option value="plain">素面</option><option value="jacket">外套敞開（內搭用配色）</option><option value="zip">中間直條</option><option value="stripe">橫條紋</option><option value="crop">露腰短版</option></select></div>
+  <div class="row"><label>袖長</label><select id="oSleeve"><option value="long">長袖</option><option value="short">短袖</option><option value="none">無袖</option></select></div>
+  <div class="row"><label>下身</label><select id="oPants"><option value="long">長褲</option><option value="shorts">短褲</option><option value="dress">連身裙／短裙</option><option value="longdress">長裙</option></select></div>
+  <div class="row"><label>材質雜訊</label><input type="range" id="oNoise" min="0" max="12" value="4"><span class="val" id="vNoise"></span></div>
+  <label class="chk"><input type="checkbox" id="oHairLayer" checked>頭髮立體外層</label>
+  <label class="chk"><input type="checkbox" id="oMouth" checked>嘴巴</label>
+  <label class="chk"><input type="checkbox" id="oBlush">腮紅</label>
+  <label class="chk"><input type="checkbox" id="oBrow">眉毛</label>
+  <div class="btns"><button id="reseed">🎲 換一組細節</button></div>
+ </div>
+</section>
+
+<!-- ③ 預覽 -->
+<section class="card" id="cOut">
+ <h2>③ 3D 預覽與下載</h2>
+ <div id="stage"><div id="model"></div></div>
+ <div class="btns">
+  <button data-ang="20">正面</button><button data-ang="90">側面</button><button data-ang="200">背面</button>
+  <label class="chk"><input type="checkbox" id="autoRot" checked>自動旋轉</label>
+  <label class="chk"><input type="checkbox" id="walk">走路</label>
+  <label class="chk"><input type="checkbox" id="showOver" checked>外層</label>
+ </div>
+ <div class="texwrap">
+  <canvas id="texView" width="64" height="64"></canvas>
+  <div>
+   <div class="note">左圖就是遊戲用的皮膚檔（64×64 PNG）。<br>拖曳 3D 人物可以轉動。</div>
+   <div class="btns" style="flex-direction:column;align-items:stretch;margin-top:10px">
+    <select id="oRes"><option value="64">64×64（標準，Java／基岩都能用）</option><option value="128">128×128（高解析，基岩版用）</option></select>
+    <button class="primary" id="dl">⬇ 下載皮膚 PNG</button>
+    <button id="dlBig">⬇ 下載放大預覽圖</button>
+   </div>
+  </div>
+ </div>
+ <details>
+  <summary>怎麼放進 Minecraft？</summary>
+  <b>Java 版：</b>開啟 Minecraft 啟動器 →「外觀」→「新外觀」→ 選這個 PNG；模型要選跟上面「手臂模型」一樣（經典＝Steve、纖細＝Alex）。也可以到 minecraft.net 登入後在個人檔案上傳。<br>
+  <b>基岩版（手機／Win10／主機）：</b>主選單「更衣室」→「經典外觀」→「擁有的外觀」→「匯入」→ 選擇新外觀 → 選這個 PNG，再選模型類型。<br>
+  <b>小提醒：</b>自動抓的顏色不一定完全準，用 🎯 吸管點一下圖片就能修正。照片裡看不到的部位（例如腳）會用預設顏色。
+ </details>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const FACES=['top','bottom','right','front','left','back'];
+const S3=10; // 3D 預覽：1 格 = 10px
+const MP_VER='0.10.14';
+const CLS={bg:0,hair:1,body:2,face:3,cloth:4,other:5};
+
+/* ---------- 顏色工具 ---------- */
+const clamp=v=>v<0?0:v>255?255:Math.round(v);
+const hex2rgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const rgb2hex=c=>'#'+c.slice(0,3).map(v=>clamp(v).toString(16).padStart(2,'0')).join('');
+const dist=(a,b)=>{const r=a[0]-b[0],g=a[1]-b[1],bl=a[2]-b[2];return Math.sqrt(2*r*r+4*g*g+3*bl*bl)/3};
+const lum=c=>0.299*c[0]+0.587*c[1]+0.114*c[2];
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const shade=(c,f)=>f<1?[c[0]*f,c[1]*f,c[2]*f]:mix(c,[255,255,255],f-1);
+const avg=px=>{if(!px.length)return null;const s=[0,0,0];px.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});return s.map(v=>v/px.length)};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function kmeans(px,k,iter=10){
+ if(!px||px.length<6)return[];
+ if(px.length>2500){const st=px.length/2500,s=[];for(let i=0;i<2500;i++)s.push(px[Math.floor(i*st)]);px=s}
+ k=Math.min(k,px.length);
+ const a=avg(px);
+ let first=px[0],fd=1e9;for(const p of px){const d=dist(p,a);if(d<fd){fd=d;first=p}}
+ const cent=[first.slice()],md=px.map(p=>dist(p,first));
+ while(cent.length<k){let bi=-1,bd=-1;for(let i=0;i<px.length;i++)if(md[i]>bd){bd=md[i];bi=i}
+  if(bd<10)break;const c=px[bi].slice();cent.push(c);for(let i=0;i<px.length;i++)md[i]=Math.min(md[i],dist(px[i],c))}
+ const asg=new Int32Array(px.length);
+ for(let it=0;it<iter;it++){
+  const sum=cent.map(()=>[0,0,0,0]);
+  for(let i=0;i<px.length;i++){const p=px[i];let bi=0,bd=1e9;for(let j=0;j<cent.length;j++){const d=dist(p,cent[j]);if(d<bd){bd=d;bi=j}}asg[i]=bi;const s=sum[bi];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++}
+  sum.forEach((s,j)=>{if(s[3])cent[j]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]});
+ }
+ const n=cent.map(()=>0);asg.forEach(a=>n[a]++);
+ return cent.map((c,j)=>({c,n:n[j],f:n[j]/px.length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+}
+const dom=(px,k=3)=>{const c=kmeans(px,k);return c.length?c[0]:null};
+
+/* ---------- 狀態 ---------- */
+const PAL_KEYS=[['hair','頭髮'],['skin','皮膚'],['eye','眼睛'],['mouth','嘴巴'],['shirt','上衣'],['accent','上衣配色'],['sleeve','袖子'],['pants','褲子／裙子'],['shoes','鞋子']];
+const DEFAULT_PAL={hair:'#4a2f1d',skin:'#e9b993',eye:'#3a5fa8',mouth:'#b86a5e',shirt:'#2f9fb8',accent:'#e8e8e8',sleeve:'#2f9fb8',pants:'#37408a',shoes:'#555555'};
+const PRESETS={anime:[24,58,91],real:[15,50,94],chibi:[40,74,93],bust:[48,100,100]};
+const st={img:null,W:0,H:0,data:null,mask:null,cls:null,lm:null,bbox:null,bands:null,gpal:null,pickKey:null,seed:1234,
+ manual:{on:false,boxes:null,sel:null}};
+
+/* ---------- 色票 UI ---------- */
+const palEl=$('#pal');
+for(const [k,name] of PAL_KEYS){
+ const d=document.createElement('div');d.className='sw';d.dataset.key=k;
+ d.innerHTML=`<input type="color" id="c_${k}" value="${DEFAULT_PAL[k]}"><span>${name}</span><button title="從圖片吸取">🎯</button>`;
+ palEl.appendChild(d);
+ d.querySelector('input').addEventListener('input',render);
+ d.querySelector('button').addEventListener('click',()=>startPick(k));
+}
+const setPal=(k,rgb)=>{if(rgb)$('#c_'+k).value=rgb2hex(rgb)};
+const getPal=k=>hex2rgb($('#c_'+k).value);
+function setStatus(t,cls=''){const s=$('#status');s.textContent=t;s.className='status '+cls}
+
+/* ---------- 讀圖 ---------- */
+const fileIn=$('#file'),drop=$('#drop');
+fileIn.addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);fileIn.value=''});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f)loadFile(f)});
+window.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)loadFile(it.getAsFile())});
+$('#fileSkin').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f,true);e.target.value=''});
+$('#fileFig').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f,'fig');e.target.value=''});
+function loadFile(f,force){const r=new FileReader();r.onload=()=>loadImageSrc(r.result,force);r.readAsDataURL(f)}
+// force：'skin'＝強制當皮膚圖、'fig'＝強制當方塊人正背面圖
+function loadImageSrc(src,force){
+ return new Promise(res=>{
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=async()=>{st.img=im;st.loadedSkin=null;st.skinFit=null;st.lastG=null;st.gpal=null;st.bands=null;st.manual={on:false,boxes:null,sel:null};refreshManualBtn();prepare();
+   st.figs=null;st.sheetHint=false;
+   if(force!=='fig'&&trySkin(force==='skin'||force===true)){res();return}
+   if(force!=='skin'&&tryFigures(force==='fig',false)){res();return}
+   if(force)toast(force==='fig'?'找不到方塊人，改當成一般圖片處理':'看不出皮膚版面，改當成一般圖片處理');
+   if($('#oMode').value==='skin')$('#oMode').value='photo';
+   await runPipeline();
+   // AI 認不出真人（方塊人、插圖）→ 再試一次「單一方塊人正面圖」
+   if(!st.cls&&!st.lm&&tryFigures(false,true)){res();return}
+   if(st.sheetHint||(!st.cls&&!st.lm&&st.sheetBgOK&&$('#useAI').checked))
+    setStatus('AI 沒認出真人，這張也不是標準皮膚版面。如果這是 AI 自己排的皮膚零件圖（每次排法都不一樣），沒辦法自動對齊：可以按「🧩 零件拼貼」，把頭、身體、手、腳的框各自拖到對應的零件上（大小不同沒關係，會各自拉伸）；或在左下角選「正面＋背面方塊人」重新生成（最穩定）。一般插圖的話，目前用的是顏色去背＋簡易投影。','bad');
+   res()};
+  im.onerror=()=>{toast('這張圖片讀不出來');res()};
+  im.src=src;
+ });
+}
+function prepare(){
+ const im=st.img,s=Math.min(720/im.width,720/im.height);
+ st.W=Math.max(1,Math.round(im.width*s));st.H=Math.max(1,Math.round(im.height*s));
+ const c=document.createElement('canvas');c.width=st.W;c.height=st.H;
+ const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=s<1;x.drawImage(im,0,0,st.W,st.H);
+ st.work=c;st.data=x.getImageData(0,0,st.W,st.H).data;
+ $('#src').hidden=false;$('#srcEmpty').hidden=true;
+}
+async function runPipeline(){
+ st.cls=null;st.lm=null;
+ if($('#useAI').checked){
+  setStatus('AI 辨識中…（第一次要下載模型，請稍等）','busy');
+  try{await runAI();setStatus(st.lm?'AI 辨識完成：已找出頭髮、臉、衣服和身體骨架':'AI 找到人物範圍，但沒抓到身體骨架，分界線請手動調','ok')}
+  catch(e){(/沒找到人/.test(e.message)?console.info:console.error)(e.message||e);st.cls=null;st.lm=null;
+   if(/沒找到人/.test(e.message)){setStatus('AI 沒認出真人（插圖或方塊人很正常），改用顏色去背','ok');$('#oMode').value='project'}
+   else setStatus('AI 模型載入失敗（可能沒有網路），改用簡易去背；照片效果會比較差','bad')}
+ }else setStatus('使用簡易去背（適合背景單純的圖）');
+ $('#legend').hidden=!st.cls;$('#tolRow').style.display=st.cls?'none':'';
+ if(!st.lm){const [h,t,s]=PRESETS[$('#preset').value];$('#sHead').value=h;$('#sTorso').value=t;$('#sShoe').value=s;showVals()}
+ analyze(true);
+}
+
+/* ---------- 現成皮膚圖：自動校正尺寸 ---------- */
+// 標準版面：1＝底層一定有、0＝應該空白、2＝外層（可有可無）
+let TEMPLATE=null;const N1={64:0,32:0};
+function buildTemplate(){
+ if(TEMPLATE)return;const t=new Uint8Array(64*64),P=parts(false);
+ const mark=(uv,v)=>{for(const f of FACES){const [u,y0,w,h]=uv[f];for(let y=0;y<h;y++)for(let x=0;x<w;x++)t[(y0+y)*64+u+x]=v}};
+ for(const k in P){mark(P[k].over,2)}for(const k in P){mark(P[k].base,1)}
+ for(let i=0;i<4096;i++)if(t[i]===1){N1[64]++;if(i<2048)N1[32]++}
+ TEMPLATE=t;
+}
+function fitSkin(){
+ buildTemplate();
+ const {W,H,mask}=st,b=st.bbox,W1=W+1,I=new Float64Array(W1*(H+1));
+ for(let y=0;y<H;y++){let rs=0;for(let x=0;x<W;x++){rs+=mask[y*W+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+rs}}
+ const area=(x0,y0,x1,y1)=>{x0=Math.max(0,Math.min(W,x0));x1=Math.max(0,Math.min(W,x1));y0=Math.max(0,Math.min(H,y0));y1=Math.max(0,Math.min(H,y1));
+  return(x1<=x0||y1<=y0)?0:I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0]};
+ // m＝每格邊緣不看的比例：粗找時只看中間（容錯），細調時看整格（位置差一點分數就會掉）
+ let m=0.25;
+ const score=(ox,oy,sx,sy,rows)=>{let pos=0,neg=0;
+  for(let cy=0;cy<rows;cy++){const Y0=Math.round(oy+(cy+m)*sy),Y1=Math.max(Y0+1,Math.round(oy+(cy+1-m)*sy));
+   for(let cx=0;cx<64;cx++){const t=TEMPLATE[cy*64+cx];if(t===2)continue;
+    const X0=Math.round(ox+(cx+m)*sx),X1=Math.max(X0+1,Math.round(ox+(cx+1-m)*sx));
+    const f=area(X0,Y0,X1,Y1)/((X1-X0)*(Y1-Y0));if(t===1)pos+=f;else neg+=f}}
+  return(pos-1.2*neg)/N1[rows]};
+ let best={score:-1e9};
+ for(const rows of [64,32]){const s0=b.h/rows;if(s0<0.9)continue;
+  // 寬度候選：正方格子、內容右緣在第 64 格（有帽子層）、在第 56 格（沒有帽子層）
+  for(const sxBase of [s0,b.w/64,b.w/56])
+  for(let k=-15;k<=15;k++){const sy=s0*(1+k*0.01),sx=sxBase===s0?sy:sxBase*(1+Math.round(k/3)*0.01);
+   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const ox=b.x+i*sx/2,oy=b.y+j*sy/2,sc=score(ox,oy,sx,sy,rows);if(sc>best.score)best={score:sc,ox,oy,sx,sy,rows}}}}
+ if(best.score<-1e8)return null;
+ // 細調：寬、高各自微調（AI 畫的圖格子常常不是正方形）
+ const coarseScore=best.score;
+ m=window.FIT_FINE_M??0.12;best.score=score(best.ox,best.oy,best.sx,best.sy,best.rows);
+ for(const [step,off,rounds] of [[0.003,8,2],[0.001,16,2]])for(let it=0;it<rounds;it++){
+  const c=best;
+  for(let k=-6;k<=6;k++)for(let i=-4;i<=4;i++){const sx=c.sx*(1+k*step),ox=c.ox+i*c.sx/off,sc=score(ox,best.oy,sx,best.sy,c.rows);if(sc>best.score)best={...best,score:sc,ox,sx}}
+  const d=best;
+  for(let k=-6;k<=6;k++)for(let i=-4;i<=4;i++){const sy=d.sy*(1+k*step),oy=d.oy+i*d.sy/off,sc=score(best.ox,oy,best.sx,sy,d.rows);if(sc>best.score)best={...best,score:sc,oy,sy}}
+ }
+ // 用內容邊界精確定位：最左＝第 0 格、最上＝第 0 格、最下＝第 64（或 32）格、最右＝第 56 或 64 格
+ const rt=(b.x+b.w-best.ox)/best.sx,rtex=[56,64].find(t=>Math.abs(rt-t)<1.5);
+ if(rtex&&Math.abs((b.y+b.h-best.oy)/best.sy-best.rows)<1.5){
+  const cand={...best,ox:b.x,oy:b.y,sx:b.w/rtex,sy:b.h/best.rows};
+  cand.score=score(cand.ox,cand.oy,cand.sx,cand.sy,cand.rows);
+  if(cand.score>=best.score-0.03)best=cand;
+ }
+ m=0.25;best.score=Math.max(coarseScore,score(best.ox,best.oy,best.sx,best.sy,best.rows)); // 對外顯示的吻合度仍用寬鬆標準
+ // AI 生成的皮膚圖通常「整張圖剛好就是版面」（例如 1024÷64＝每格 16）。
+ // 它常漏畫幾個面，比對時會被拉歪，所以只要整張圖的分數差不多，就相信整張圖。
+ for(const rows of [64,32]){
+  if(Math.abs(W/H-64/rows)>0.08)continue;
+  const sc=score(0,0,W/64,H/rows,rows);
+  if(sc>=best.score-0.1&&sc>0.3){best={score:sc,ox:0,oy:0,sx:W/64,sy:H/rows,rows,whole:true};break}
+ }
+ return best;
+}
+function resampleSkin(fit,R=1){
+ const S=64*R,img=new ImageData(S,S),D=img.data,{W,H,mask,data}=st,sx=fit.sx/R,sy=fit.sy/R;
+ for(let cy=0;cy<fit.rows*R;cy++)for(let cx=0;cx<S;cx++){
+  // 只取每格正中央 30%：AI 畫的圖邊緣常是模糊的，會混到隔壁格的顏色
+  const X0=Math.floor(fit.ox+(cx+0.35)*sx),X1=Math.max(X0+1,Math.ceil(fit.ox+(cx+0.65)*sx));
+  const Y0=Math.floor(fit.oy+(cy+0.35)*sy),Y1=Math.max(Y0+1,Math.ceil(fit.oy+(cy+0.65)*sy));
+  const r=[],g=[],bl=[];let tot=0;
+  for(let y=Math.max(0,Y0);y<Math.min(H,Y1);y++)for(let x=Math.max(0,X0);x<Math.min(W,X1);x++){tot++;const i=y*W+x;if(!mask[i])continue;r.push(data[i*4]);g.push(data[i*4+1]);bl.push(data[i*4+2])}
+  if(!tot||r.length/tot<0.5)continue;
+  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+  const o=(cy*S+cx)*4;D[o]=med(r);D[o+1]=med(g);D[o+2]=med(bl);D[o+3]=255;
+ }
+ return img;
+}
+const PART_NAMES={head:'頭',body:'身體',rarm:'右手',larm:'左手',rleg:'右腳',lleg:'左腳'},FACE_NAMES={front:'正面',back:'背面',right:'右側',left:'左側',top:'頂部',bottom:'底部'};
+const SWAP={front:'front',back:'back',right:'left',left:'right',top:'top',bottom:'bottom'};
+function repairSkin(img,legacy,R=1){
+ const S=64*R,D=img.data,A=(x,y)=>D[(y*S+x)*4+3]>0,get=(x,y)=>{const i=(y*S+x)*4;return[D[i],D[i+1],D[i+2]]},
+  set=(x,y,c)=>{const i=(y*S+x)*4;D[i]=clamp(c[0]);D[i+1]=clamp(c[1]);D[i+2]=clamp(c[2]);D[i+3]=255},
+  clr=(x,y)=>{D[(y*S+x)*4+3]=0};
+ const sc=r=>r.map(v=>v*R),area=r=>r[2]*r[3]*R*R;
+ const filled=r=>{let n=0;const [u,v,w,h]=sc(r);for(let y=0;y<h;y++)for(let x=0;x<w;x++)n+=A(u+x,v+y);return n};
+ const copyFace=(src,dst,flip)=>{const [su,sv,w,h]=sc(src),[du,dv]=sc(dst);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=flip?su+w-1-x:su+x;if(A(X,sv+y))set(du+x,dv+y,get(X,sv+y))}};
+ const fixed=[];
+ // 舊版 64×32：左手左腳用右手右腳左右翻轉
+ if(legacy){
+  const Pc=parts(false);
+  for(const [s,d] of [['rleg','lleg'],['rarm','larm']])for(const f of FACES)copyFace(Pc[s].base[SWAP[f]],Pc[d].base[f],true);
+  fixed.push('舊版 64×32 已轉成新版（補上左手、左腳）');
+ }
+ // 手臂 3 格寬＝纖細 Alex
+ // 細手臂的背面在第 51～53 欄、第 54～55 欄是空的；粗手臂只是漏畫背面時，52～53 也會是空的
+ let o54=0,o52=0;for(let y=20*R;y<32*R;y++){for(let x=54*R;x<56*R;x++)o54+=A(x,y);for(let x=52*R;x<54*R;x++)o52+=A(x,y)}
+ const slim=o54===0&&o52>=24*R*R*0.8;
+ const P=parts(slim),OPP={front:'back',back:'front',right:'left',left:'right'};
+ const partFill=uv=>FACES.reduce((n,f)=>n+filled(uv[f]),0),partArea=uv=>FACES.reduce((n,f)=>n+area(uv[f]),0);
+ // 1) 本體是空的、外層卻有畫：AI 常把手腳畫在外層的格子 → 搬回本體
+ for(const k in P)if(partFill(P[k].base)<partArea(P[k].base)*0.1&&partFill(P[k].over)>partArea(P[k].over)*0.4){
+  for(const f of FACES){copyFace(P[k].over[f],P[k].base[f],false);const [u,v,w,h]=sc(P[k].over[f]);for(let y=0;y<h;y++)for(let x=0;x<w;x++)clr(u+x,v+y)}
+  fixed.push(PART_NAMES[k]+'（畫在外層的位置，已搬回）');
+ }
+ // 2) 一隻手／腳整個沒畫：用另一邊左右翻轉
+ for(const [a,b] of [['rleg','lleg'],['lleg','rleg'],['rarm','larm'],['larm','rarm']]){
+  const ar=partArea(P[b].base);
+  if(partFill(P[b].base)<ar*0.1&&partFill(P[a].base)>ar*0.5){for(const f of FACES)copyFace(P[a].base[SWAP[f]],P[b].base[f],true);fixed.push(PART_NAMES[b]+'（用'+PART_NAMES[a]+'翻轉）')}
+ }
+ // 3) 帽子層正面幾乎塗滿：進遊戲會把整張臉蓋住 → 只留最上面兩列（瀏海）
+ const hf=P.head.over.front;
+ if(filled(hf)>area(hf)*0.7){const [u,v,w,h]=sc(hf);for(let y=2*R;y<h;y++)for(let x=0;x<w;x++)clr(u+x,v+y);fixed.push('帽子層正面（會蓋住臉，已清掉臉的部分）')}
+ // 4) 個別缺少的面
+ for(const k in P){const uv=P[k].base;
+  for(const f of FACES){if(filled(uv[f])>0)continue;const [u,v,w,h]=sc(uv[f]);let ok=false;
+   if(OPP[f]&&!(k==='head'&&f==='back')&&filled(uv[OPP[f]])>0){copyFace(uv[OPP[f]],uv[f],true);ok=true}
+   if(!ok){ // 頭的背面用頭頂（頭髮）顏色；頂部／底部用正面第一列／最後一列
+    let src;
+    if(k==='head'&&f==='back'){const [tu,tv,tw,th]=sc(uv.top),px=[];for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(A(tu+x,tv+y))px.push(get(tu+x,tv+y));
+     const d=dom(px.concat(px),2);if(d)src=()=>d.c;else{const [fu,fv]=sc(uv.front);src=x=>A(fu+x,fv)?get(fu+x,fv):null}}
+    else{const [fu,fv,fw,fh]=sc(uv.front),row=f==='bottom'?fv+fh-1:fv;src=x=>{const xx=fu+Math.min(fw-1,Math.floor(x*fw/w));return A(xx,row)?shade(get(xx,row),f==='bottom'?0.8:1):null}}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=src(x,y);if(c)set(u+x,v+y,c)}
+   }
+   fixed.push(PART_NAMES[k]+FACE_NAMES[f]);
+  }
+  // 面裡零星的透明洞：用最近的顏色補
+  for(const f of FACES){const [u,v,w,h]=sc(uv[f]);let changed=true,guard=0;
+   while(changed&&guard++<32){changed=false;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(A(u+x,v+y))continue;
+     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&A(u+X,v+Y)){set(u+x,v+y,get(u+X,v+Y));changed=true;break}}}}
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!A(u+x,v+y))set(u+x,v+y,[128,128,128]);
+  }
+ }
+ return{slim,fixed};
+}
+// 皮膚圖專用去背：只把「圖片四邊最主要、接近白／灰」的顏色當背景，容差收緊
+// （AI 畫的皮膚圖頭髮、腳常貼到邊緣，一般去背會把它們也當成背景）
+function computeSheetMask(){
+ const {W,H,data}=st,n=W*H,mask=new Uint8Array(n);
+ let tr=0;for(let i=0;i<n;i++)if(data[i*4+3]<128)tr++;
+ st.sheetBgOK=tr>n*0.03;
+ if(tr>n*0.03){for(let i=0;i<n;i++)mask[i]=data[i*4+3]>=128?1:0}
+ else{
+  const px=i=>[data[i*4],data[i*4+1],data[i*4+2]];
+  const border=[];for(let x=0;x<W;x+=2){border.push(px(x),px((H-1)*W+x))}for(let y=0;y<H;y+=2){border.push(px(y*W),px(y*W+W-1))}
+  const cl=kmeans(border,4);
+  const neutral=c=>Math.max(...c)-Math.min(...c)<28&&lum(c)>150;
+  let bg=cl.filter(c=>c.f>0.08&&neutral(c.c)).map(c=>c.c);
+  st.sheetBgOK=bg.length>0&&cl.filter(c=>neutral(c.c)).reduce((a,c)=>a+c.f,0)>0.6; // 邊緣大多是白／灰
+  if(!bg.length&&cl.length)bg=[cl[0].c];
+  const isBg=i=>{const p=px(i);for(const c of bg)if(dist(p,c)<24)return true;return false};
+  const vis2=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
+  const push=i=>{if(!vis2[i]&&isBg(i)){vis2[i]=1;q[qt++]=i}};
+  for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+  while(qh<qt){const i=q[qh++],x=i%W,y=(i-x)/W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(y>0)push(i-W);if(y<H-1)push(i+W)}
+  for(let i=0;i<n;i++)mask[i]=vis2[i]?0:1;
+ }
+ st.mask=mask;computeBBox();
+}
+function rebuildLoadedSkin(){
+ const R=+$('#oRes').value/64;
+ if(st.figs){const r=buildFromFigures(R,$('#oSlim').value==='1');st.loadedSkin=r.img;st.skinRep=r.rep;return r.rep}
+ const img=resampleSkin(st.skinFit,R),rep=repairSkin(img,st.skinFit.rows===32,R);
+ st.loadedSkin=img;st.skinRep=rep;return rep;
+}
+function skinStatus(rep){
+ const k=st.img.width/st.W,res=$('#oRes').value;
+ if(st.figs){const d=describeProportion(st.figs.front.parts);
+  setStatus(`${st.manual.on?'手動拼貼的':'已辨識為方塊人'}${st.figs.back?'正面＋背面':'正面'}圖，已把頭、身體、手、腳各自拉伸成標準尺寸，拼成 ${res}×${res} 皮膚`+
+   (d.text?`（原本比例：${d.text}${d.slim?'，所以用細手臂 Alex 模型':''}）`:'（比例接近標準）')+
+   (st.figs.back?'':'（沒有背面圖，背面用正面左右翻轉、後腦用頭頂髮色）')+(rep.fixed.length?`；修補：${rep.fixed.join('、')}`:''),'ok');return}
+ const f=st.skinFit;
+ setStatus(`${st.manual.on?'手動對齊的皮膚圖':'已辨識為 Minecraft 皮膚圖'}：原圖 ${st.img.width}×${st.img.height}，每格約 ${(f.sx*k).toFixed(2)}×${(f.sy*k).toFixed(2)} 像素，`+
+  `已校正成 ${res}×${res}（${rep.slim?'纖細 Alex':'經典 Steve'} 手臂${st.manual.on?'':'，吻合度 '+Math.round(Math.max(0,f.score)*100)+'%'}）`+(rep.fixed.length?`；修補：${rep.fixed.join('、')}`:''),'ok');
+}
+function trySkin(force){
+ const ar=st.W/st.H;
+ if(!force&&!((ar>0.8&&ar<1.25)||(ar>1.7&&ar<2.3)))return false;
+ st.cls=null;st.lm=null;st.lastG=null;computeSheetMask();if(!st.bbox)return false;
+ if(!force&&!st.sheetBgOK)return false; // 皮膚圖的背景一定是透明或白／灰，照片通常不是
+ const fit=fitSkin();
+ if(!fit)return false;
+ if(!force){
+  // 格子長寬差太多、或不是 2:1 卻判成舊版 64×32：多半是 AI 自創的排法，不要硬套
+  const weird=Math.abs(fit.sy/fit.sx-1)>0.25||(fit.rows===32&&ar<1.7)||fit.score<0.6;
+  if(weird){st.sheetHint=true;return false}
+ }
+ st.figs=null;st.skinFit=fit;st.manual.on=false;st.manual.boxes=null;refreshManualBtn();
+ const rep=rebuildLoadedSkin();
+ $('#oMode').value='skin';$('#oSlim').value=rep.slim?'1':'0';
+ skinStatus(rep);
+ if(fit.score<0.75)toast('版面跟標準皮膚差比較多，可以按「✋ 手動框選」自己對齊');
+ $('#legend').hidden=true;$('#tolRow').style.display='';
+ render();return true;
+}
+
+/* ---------- 方塊人正面／背面圖：量出每個部位，各自拉伸成標準尺寸 ---------- */
+// Minecraft 模型大小固定（頭 8×8、身體 8×12、手和腳 4×12）。原圖的人可以高矮胖瘦，
+// 程式先量出頭、身體、手、腳各自的範圍，再分別縮放到標準尺寸拼起來。
+// 部位名稱：armL／legL＝畫面左邊那隻，armR／legR＝畫面右邊那隻。
+const FIG_PARTS=['head','body','armL','armR','legL','legR'];
+const FIG_LABEL={head:'頭',body:'身體',armL:'手',armR:'手',legL:'腳',legR:'腳'};
+function findFigureSegs(){
+ const {W,H,mask}=st,col=new Int32Array(W);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)col[x]+=mask[y*W+x];
+ const thr=Math.max(2,H*0.01),runs=[];let s=-1;
+ for(let x=0;x<=W;x++){const on=x<W&&col[x]>=thr;if(on&&s<0)s=x;if(!on&&s>=0){runs.push([s,x]);s=-1}}
+ const merged=[];for(const r of runs){const l=merged[merged.length-1];if(l&&r[0]-l[1]<W*0.02)l[1]=r[1];else merged.push([...r])}
+ return merged.filter(r=>r[1]-r[0]>W*0.06).map(([x0,x1])=>{
+  let y0=H,y1=0,area=0;for(let y=0;y<H;y++){let n=0;for(let x=x0;x<x1;x++)n+=mask[y*W+x];area+=n;if(n>=2){if(y<y0)y0=y;y1=y+1}}
+  return{x0,x1,y0,y1,area}}).filter(s=>s.y1-s.y0>H*0.3);
+}
+// 標準比例的外框（寬 16、高 32）：給標準方塊人用，也是手動拼貼的預設位置
+function figureFrame(s){
+ const {W,mask}=st,h=s.y1-s.y0,ws=[],cs=[];
+ for(let y=Math.round(s.y0+h*0.36);y<s.y0+h*0.5;y++){let l=-1,r=-1;for(let x=s.x0;x<s.x1;x++)if(mask[y*W+x]){if(l<0)l=x;r=x+1}if(l>=0){ws.push(r-l);cs.push((l+r)/2)}}
+ if(ws.length<3)return null;
+ const med=a=>{a=[...a].sort((p,q)=>p-q);return a[a.length>>1]};
+ let u=med(ws)/16;const cx=med(cs),bot=s.y1;
+ if(bot-32*u<s.y0-2*u)u=(bot-s.y0)/32;
+ return{x:cx-8*u,y:bot-32*u,w:16*u,h:32*u};
+}
+function partsFromFrame(f){const u=f.w/16,v=f.h/32,r=(tx,ty,tw,th)=>({x:f.x+tx*u,y:f.y+ty*v,w:tw*u,h:th*v});
+ return{head:r(4,0,8,8),body:r(4,8,8,12),armL:r(0,8,4,12),armR:r(12,8,4,12),legL:r(4,20,4,12),legR:r(8,20,4,12)}}
+// 自動量測：頭比較窄 → 到肩膀變寬（身體＋手臂）→ 手臂結束又變窄（腿）
+function analyzeFigure(s){
+ const {W,mask}=st,H=s.y1-s.y0,ext=[];
+ for(let y=s.y0;y<s.y1;y++){let l=-1,r=-1;for(let x=s.x0;x<s.x1;x++)if(mask[y*W+x]){if(l<0)l=x;r=x+1}ext.push(l<0?null:{l,r})}
+ const wAt=i=>ext[i]?ext[i].r-ext[i].l:0;
+ const sm=ext.map((_,i)=>{const a=[];for(let k=-2;k<=2;k++)a.push(wAt(Math.max(0,Math.min(H-1,i+k))));a.sort((p,q)=>p-q);return a[2]});
+ const pct=(arr,p)=>{const a=arr.filter(v=>v>0).sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)*p)]:0};
+ const Wt=pct(sm.slice(Math.round(H*0.15),Math.round(H*0.7)),0.8);if(!Wt)return null;
+ let yn=-1;for(let i=Math.round(H*0.05);i<H*0.6;i++)if(sm[i]>=Wt*0.85){yn=i;break}      // 肩膀
+ if(yn<0)return null;
+ const headW=pct(sm.slice(Math.round(yn*0.4),yn),0.5);
+ let yt=0;while(yt<yn&&sm[yt]<headW*0.55)yt++;                                          // 去掉皇冠、呆毛
+ let yh=-1;for(let i=yn+Math.round(H*0.08);i<H*0.92;i++)if(sm[i]<Wt*0.8&&sm[Math.min(H-1,i+2)]<Wt*0.8){yh=i;break} // 腰
+ if(yh<0)yh=Math.round(yn+(H-yn)/2);   // 長裙等量不出來：身體和腿一樣長
+ const band=(a,b)=>{const ls=[],rs=[];for(let i=Math.max(0,a);i<Math.min(H,b);i++)if(ext[i]){ls.push(ext[i].l);rs.push(ext[i].r)}
+  ls.sort((p,q)=>p-q);rs.sort((p,q)=>p-q);return ls.length?{l:ls[ls.length>>1],r:rs[rs.length>>1]}:null};
+ const tb=band(yn+Math.round((yh-yn)*0.2),yh-Math.round((yh-yn)*0.1)),lb=band(yh+Math.round((H-yh)*0.15),H-Math.round((H-yh)*0.15)),hb=band(yt+Math.round((yn-yt)*0.3),yn);
+ if(!tb||!hb)return null;
+ const tw=tb.r-tb.l,cx=(tb.l+tb.r)/2;
+ // 身體寬＝兩條腿的總寬（Minecraft 腿剛好在身體正下方）；量起來不合理（裙子）就用一半
+ let bl,br;if(lb&&lb.r-lb.l>tw*0.3&&lb.r-lb.l<tw*0.85){bl=lb.l;br=lb.r}else{bl=cx-tw/4;br=cx+tw/4}
+ // 兩腿之間的縫
+ let mid=(bl+br)/2;
+ {let best=1e9;const y0=s.y0+yh+Math.round((H-yh)*0.4),y1=s.y1-Math.round((H-yh)*0.1);
+  for(let x=Math.round(bl+(br-bl)*0.3);x<bl+(br-bl)*0.7;x++){let n=0;for(let y=y0;y<y1;y++)n+=mask[y*W+x];if(n<best*0.9){best=n;mid=x+0.5}}
+  if(best>(y1-y0)*0.6)mid=(bl+br)/2}
+ const Y=i=>s.y0+i,P={
+  head:{x:hb.l,y:Y(yt),w:hb.r-hb.l,h:yn-yt},
+  body:{x:bl,y:Y(yn),w:br-bl,h:yh-yn},
+  armL:{x:tb.l,y:Y(yn),w:bl-tb.l,h:yh-yn},
+  armR:{x:br,y:Y(yn),w:tb.r-br,h:yh-yn},
+  legL:{x:bl,y:Y(yh),w:mid-bl,h:H-yh},
+  legR:{x:mid,y:Y(yh),w:br-mid,h:H-yh}};
+ if(P.armL.w<tw*0.08||P.armR.w<tw*0.08||P.head.h<H*0.08||P.body.h<H*0.12||P.legL.h<H*0.12||P.legL.w<2||P.legR.w<2)return null;
+ return P;
+}
+function rectFill(r){const {W,H,mask}=st;let n=0,t=0;
+ for(let y=Math.max(0,Math.round(r.y));y<Math.min(H,Math.round(r.y+r.h));y++)for(let x=Math.max(0,Math.round(r.x));x<Math.min(W,Math.round(r.x+r.w));x++){t++;n+=mask[y*W+x]}return t?n/t:0}
+// 量出來的部位像不像一個人（避免把 AI 亂排的零件圖誤認成人）
+function partsValid(P,s){
+ if(rectFill(P.head)<0.55||rectFill(P.body)<0.7||rectFill(P.armL)<0.5||rectFill(P.armR)<0.5||rectFill(P.legL)<0.45||rectFill(P.legR)<0.45)return false;
+ if(P.head.w>(P.armR.x+P.armR.w-P.armL.x)*0.9)return false;   // 頭要比肩膀窄
+ const {W,mask}=st;let inside=0,outside=0;const top=P.head.y;
+ for(let y=s.y0;y<s.y1;y++)for(let x=s.x0;x<s.x1;x++){if(!mask[y*W+x])continue;
+  if(y<top){inside++;continue} // 頭上的裝飾不算
+  if(FIG_PARTS.some(k=>{const r=P[k];return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h}))inside++;else outside++}
+ return outside<(inside+outside)*0.3;
+}
+// 跟標準比例比較，產生說明文字，並判斷要不要用細手臂
+function describeProportion(P){
+ // 手臂粗細跟「身體高」比（標準 4÷12），不跟身體寬比，胖的角色才不會被誤判成細手臂
+ const b=P.body,hr=P.head.h/b.h,lr=((P.legL.h+P.legR.h)/2)/b.h,wr=b.w/b.h,ar=((P.armL.w+P.armR.w)/2)/b.h,out=[];
+ if(hr>0.85)out.push('大頭');else if(hr<0.5)out.push('小頭');
+ if(lr>1.25)out.push('腿長');else if(lr<0.8)out.push('腿短');
+ if(wr>0.85)out.push('身體寬');else if(wr<0.5)out.push('身體窄');
+ if(ar>0.45)out.push('手臂粗');else if(ar<0.29)out.push('手臂細');
+ return{text:out.join('、'),slim:ar<0.29};
+}
+// 一格取中央 40% 的中位數；背景太多就回傳 null
+function sampleCells(x0,y0,cw,ch,cols,rows){
+ const out=[],{W,H,mask,data}=st,med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+ for(let cy=0;cy<rows;cy++)for(let cx=0;cx<cols;cx++){
+  const X0=Math.floor(x0+(cx+0.3)*cw),X1=Math.max(X0+1,Math.ceil(x0+(cx+0.7)*cw));
+  const Y0=Math.floor(y0+(cy+0.3)*ch),Y1=Math.max(Y0+1,Math.ceil(y0+(cy+0.7)*ch));
+  const r=[],g=[],b=[];let tot=0;
+  for(let y=Math.max(0,Y0);y<Math.min(H,Y1);y++)for(let x=Math.max(0,X0);x<Math.min(W,X1);x++){tot++;const i=y*W+x;if(!mask[i])continue;r.push(data[i*4]);g.push(data[i*4+1]);b.push(data[i*4+2])}
+  out.push(!tot||r.length/tot<0.5?null:[med(r),med(g),med(b)]);
+ }
+ return out;
+}
+function buildFromFigures(R,slim){
+ const S=64*R,img=new ImageData(S,S),D=img.data,P=parts(slim),aw=slim?3:4,F=st.figs.front,B=st.figs.back;
+ // 每個部位各自拉伸成標準格數
+ const grab=(fig,key,cols,rows)=>{if(!fig||!fig.parts[key])return null;const r=fig.parts[key];
+  return{g:sampleCells(r.x,r.y,r.w/(cols*R),r.h/(rows*R),cols*R,rows*R),w:cols*R,h:rows*R}};
+ const mir=f=>f&&{g:f.g.map((_,i)=>{const x=i%f.w,y=(i-x)/f.w;return f.g[y*f.w+f.w-1-x]}),w:f.w,h:f.h};
+ // 正面圖：人物的右手、右腳在畫面左邊；背面圖：在畫面右邊
+ const faces={
+  head:[grab(F,'head',8,8),grab(B,'head',8,8)],body:[grab(F,'body',8,12),grab(B,'body',8,12)],
+  rarm:[grab(F,'armL',aw,12),grab(B,'armR',aw,12)],larm:[grab(F,'armR',aw,12),grab(B,'armL',aw,12)],
+  rleg:[grab(F,'legL',4,12),grab(B,'legR',4,12)],lleg:[grab(F,'legR',4,12),grab(B,'legL',4,12)]};
+ const set=(x,y,c)=>{if(!c)return;const i=(y*S+x)*4;D[i]=clamp(c[0]);D[i+1]=clamp(c[1]);D[i+2]=clamp(c[2]);D[i+3]=255};
+ const at=(f,x,y)=>f?f.g[Math.max(0,Math.min(f.h-1,y))*f.w+Math.max(0,Math.min(f.w-1,x))]:null;
+ for(const k in faces){
+  let [fr,bk]=faces[k];if(!fr)continue;
+  if(!bk&&k!=='head')bk=mir(fr);   // 沒有背面圖：身體和手腳用正面左右翻轉（後腦交給修補，用頭頂髮色）
+  const b2=bk||fr,uv=P[k].base,sc=r=>r.map(v=>v*R);
+  const put=(face,fn)=>{const [u,v,w,h]=sc(uv[face]);for(let y=0;y<h;y++)for(let x=0;x<w;x++)set(u+x,v+y,fn(x,y,w,h))};
+  put('front',(x,y)=>at(fr,x,y));
+  if(bk)put('back',(x,y)=>at(bk,x,y));
+  put('right',(x,y,w)=>x>=w/2?at(fr,0,y):at(b2,b2.w-1,y));
+  put('left',(x,y,w)=>x<w/2?at(fr,fr.w-1,y):at(b2,0,y));
+  put('top',(x,y,w,h)=>y>=h/2?at(fr,x,0):at(b2,b2.w-1-x,0));
+  put('bottom',(x,y,w,h)=>{const c=y<h/2?at(fr,x,fr.h-1):at(b2,b2.w-1-x,b2.h-1);return c&&shade(c,0.85)});
+ }
+ const rep=repairSkin(img,false,R);
+ return{img,rep};
+}
+function tryFigures(force,allowSingle){
+ if(!st.data)return false;
+ computeSheetMask();if(!st.bbox)return false;
+ if(!force&&!st.sheetBgOK)return false;
+ const segs=findFigureSegs().sort((a,b)=>b.area-a.area);
+ if(!segs.length)return false;
+ const ht=s=>s.y1-s.y0;let pick=[segs[0]];
+ if(segs[1]&&Math.abs(ht(segs[1])-ht(segs[0]))<ht(segs[0])*0.25&&segs[1].area>segs[0].area*0.4)pick.push(segs[1]);
+ pick.sort((a,b)=>a.x0-b.x0);
+ const figs=pick.map(s=>{
+  const ad=analyzeFigure(s);if(ad&&partsValid(ad,s))return{parts:ad};       // 先用實際量測（高矮胖瘦都可以）
+  const f=figureFrame(s);if(!f)return null;
+  const P=partsFromFrame(f),r=f.h/ht(s);
+  if((r>0.72&&r<1.3&&partsValid(P,s))||force)return{parts:P};             // 量不出來：退回標準比例
+  return null;
+ });
+ if(figs.some(f=>!f))return false;
+ if(!force&&pick.length<2&&!allowSingle)return false;
+ st.cls=null;st.lm=null;st.lastG=null;st.skinFit=null;
+ st.figs={front:figs[0],back:figs[1]||null};
+ const d=describeProportion(st.figs.front.parts);
+ $('#oSlim').value=d.slim?'1':'0';
+ st.manual.on=false;st.manual.boxes=null;refreshManualBtn();
+ const rep=rebuildLoadedSkin();
+ $('#oMode').value='skin';
+ skinStatus(rep);
+ $('#legend').hidden=true;$('#tolRow').style.display='';
+ render();return true;
+}
+// 🧩 零件拼貼：自己拖框框住每個零件（正面、背面各 6 塊），各自拉伸後拼起來
+function startAssembly(){
+ if(!st.work){toast('先放一張圖片');return}
+ if(st.manual.on)toggleManual();
+ if(!st.figs){
+  st.cls=null;st.lm=null;st.lastG=null;st.skinFit=null;computeSheetMask();
+  const b=st.bbox||{x:st.W*0.1,y:st.H*0.05,w:st.W*0.8,h:st.H*0.9};
+  const h=b.h,w=h/2,fw=Math.min(w,b.w/2.2);  // 預設：左半正面、右半背面
+  const fr={x:b.x+b.w*0.25-fw/2,y:b.y,w:fw,h:fw*2},bk={x:b.x+b.w*0.75-fw/2,y:b.y,w:fw,h:fw*2};
+  st.figs={front:{parts:partsFromFrame(fr)},back:{parts:partsFromFrame(bk)}};
+ }
+ rebuildLoadedSkin();$('#oMode').value='skin';
+ toggleManual();
+}
+
+/* ---------- AI（MediaPipe） ---------- */
+let mpPromise=null;
+function loadAI(){
+ if(!mpPromise)mpPromise=(async()=>{
+  const V=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+  const fs=await V.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+  const seg=await V.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',delegate:'CPU'},
+   runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});
+  const pose=await V.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task',delegate:'CPU'},
+   runningMode:'IMAGE',numPoses:1});
+  return {seg,pose};
+ })().catch(e=>{mpPromise=null;throw e});
+ return mpPromise;
+}
+async function runAI(){
+ const {seg,pose}=await loadAI();
+ const res=seg.segment(st.work);const m=res.categoryMask;
+ const arr=m.getAsUint8Array(),mw=m.width,mh=m.height,{W,H}=st,cls=new Uint8Array(W*H);
+ for(let y=0;y<H;y++){const my=Math.min(mh-1,Math.floor(y*mh/H))*mw;for(let x=0;x<W;x++)cls[y*W+x]=arr[my+Math.min(mw-1,Math.floor(x*mw/W))]}
+ if(res.close)res.close();else if(m.close)m.close();
+ let fg=0;for(let i=0;i<cls.length;i++)if(cls[i])fg++;
+ if(fg<cls.length*0.01){st.cls=null;st.lm=null;throw new Error('AI 沒找到人（可能是插圖）')}
+ st.cls=cls;
+ const pr=pose.detect(st.work);
+ st.lm=pr&&pr.landmarks&&pr.landmarks[0]?pr.landmarks[0]:null;
+}
+// 骨架點：0 鼻 2/5 眼 9/10 嘴角 11/12 肩 13/14 肘 15/16 腕 23/24 臀 25/26 膝 27/28 腳踝 29/30 腳跟 31/32 腳尖
+const LM=i=>st.lm?{x:st.lm[i].x*st.W,y:st.lm[i].y*st.H,v:st.lm[i].visibility??1}:null;
+const vis=i=>{const p=LM(i);return !!p&&p.v>0.5&&p.x>=0&&p.y>=0&&p.x<st.W&&p.y<st.H};
+
+/* ---------- 去背 ---------- */
+function computeMask(){
+ const {W,H,data}=st,n=W*H,mask=new Uint8Array(n);
+ if(st.cls){for(let i=0;i<n;i++)mask[i]=st.cls[i]?1:0}
+ else{
+  let tr=0;for(let i=0;i<n;i++)if(data[i*4+3]<128)tr++;
+  if(tr>n*0.03){for(let i=0;i<n;i++)mask[i]=data[i*4+3]>=128?1:0}
+  else{
+   const tol=+$('#tol').value,px=i=>[data[i*4],data[i*4+1],data[i*4+2]];
+   const border=[];for(let x=0;x<W;x+=2){border.push(px(x),px((H-1)*W+x))}for(let y=0;y<H;y+=2){border.push(px(y*W),px(y*W+W-1))}
+   const bg=kmeans(border,3).filter(c=>c.f>0.12).map(c=>c.c);
+   const isBg=i=>{const p=px(i);for(const c of bg)if(dist(p,c)<tol)return true;return false};
+   const vis2=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
+   const push=i=>{if(!vis2[i]&&isBg(i)){vis2[i]=1;q[qt++]=i}};
+   for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+   while(qh<qt){const i=q[qh++],x=i%W,y=(i-x)/W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(y>0)push(i-W);if(y<H-1)push(i+W)}
+   for(let i=0;i<n;i++)mask[i]=vis2[i]?0:1;
+  }
+ }
+ st.mask=mask;computeBBox();
+}
+function computeBBox(){
+ const {W,H,mask}=st;
+ const rows=new Int32Array(H),cols=new Int32Array(W);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(mask[y*W+x]){rows[y]++;cols[x]++}
+ const tr2=Math.max(2,W*0.01),tc=Math.max(2,H*0.01);
+ let y0=0,y1=H-1,x0=0,x1=W-1;
+ while(y0<H&&rows[y0]<tr2)y0++;while(y1>y0&&rows[y1]<tr2)y1--;
+ while(x0<W&&cols[x0]<tc)x0++;while(x1>x0&&cols[x1]<tc)x1--;
+ st.bbox=(y0>=H||x0>=W||y1-y0<8)?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+function extentX(y0,y1){
+ const {W,mask}=st,cnt=new Int32Array(W);
+ for(let y=y0;y<y1;y++)for(let x=0;x<W;x++)cnt[x]+=mask[y*W+x];
+ const thr=Math.max(1,(y1-y0)*0.08);let a=0,b=W-1;
+ while(a<W&&cnt[a]<thr)a++;while(b>a&&cnt[b]<thr)b--;
+ return a>=W?null:{x0:a,x1:b+1};
+}
+const pxAt=i=>[st.data[i*4],st.data[i*4+1],st.data[i*4+2]];
+// 取區域內前景像素顏色；cls = 允許的 AI 類別（null = 全部前景）
+function collect(r,fx0,fy0,fx1,fy1,cls){
+ if(!r)return[];
+ const {W,H,mask}=st,out=[];
+ const x0=Math.max(0,Math.floor(r.x0+(r.x1-r.x0)*fx0)),x1=Math.min(W,Math.ceil(r.x0+(r.x1-r.x0)*fx1));
+ const y0=Math.max(0,Math.floor(r.y0+(r.y1-r.y0)*fy0)),y1=Math.min(H,Math.ceil(r.y0+(r.y1-r.y0)*fy1));
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x;if(!mask[i])continue;if(cls&&!(st.cls&&cls.includes(st.cls[i])))continue;out.push(pxAt(i))}
+ return out;
+}
+function classCount(r,fx0,fy0,fx1,fy1){
+ const c=[0,0,0,0,0,0];if(!r||!st.cls)return c;
+ const {W,H}=st;
+ const x0=Math.max(0,Math.floor(r.x0+(r.x1-r.x0)*fx0)),x1=Math.min(W,Math.ceil(r.x0+(r.x1-r.x0)*fx1));
+ const y0=Math.max(0,Math.floor(r.y0+(r.y1-r.y0)*fy0)),y1=Math.min(H,Math.ceil(r.y0+(r.y1-r.y0)*fy1));
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)c[st.cls[y*W+x]]++;
+ return c;
+}
+const clothFrac=c=>{const t=c[2]+c[3]+c[4]+c[5];return t?(c[4]+c[5])/t:0};
+const skinFrac=c=>{const t=c[2]+c[3]+c[4]+c[5];return t?(c[2]+c[3])/t:0};
+function disk(p,rad){const out=[];const r=Math.max(1,Math.round(rad));for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r)continue;const x=Math.round(p.x+dx),y=Math.round(p.y+dy);if(x<0||y<0||x>=st.W||y>=st.H)continue;out.push(pxAt(y*st.W+x))}return out}
+// 沿著骨頭取樣（避開關節兩端）
+function sampleBone(a,b,rad){
+ const out={n:[0,0,0,0,0,0],px:[]},r=Math.max(1,Math.round(rad));
+ for(let s=2;s<=14;s++){const t=s/16,cx=a.x+(b.x-a.x)*t,cy=a.y+(b.y-a.y)*t;
+  for(let dy=-r;dy<=r;dy+=Math.max(1,r>>1))for(let dx=-r;dx<=r;dx+=Math.max(1,r>>1)){const x=Math.round(cx+dx),y=Math.round(cy+dy);if(x<0||y<0||x>=st.W||y>=st.H)continue;
+   const i=y*st.W+x,c=st.cls[i];out.n[c]++;if(c===4||c===5)out.px.push(pxAt(i))}}
+ return out;
+}
+
+/* ---------- 依骨架自動對準分界線 ---------- */
+function slidersFromPose(){
+ const b=st.bbox;if(!b||!st.lm)return;
+ const f=y=>Math.round((y-b.y)/b.h*100);
+ const cl=(v,a,z)=>Math.max(a,Math.min(z,v));
+ let h=+$('#sHead').value,t=+$('#sTorso').value,s=+$('#sShoe').value;
+ const shOK=vis(11)&&vis(12),hipOK=vis(23)&&vis(24);
+ const shY=shOK?(LM(11).y+LM(12).y)/2:null;
+ if(shOK){const chin=vis(9)&&vis(10)?(LM(9).y+LM(10).y)/2:LM(0).y;h=f(chin+(shY-chin)*0.55)}
+ if(hipOK)t=f((LM(23).y+LM(24).y)/2);
+ else if(shOK)t=100;
+ if(vis(27)&&vis(28)&&hipOK){const ank=Math.min(LM(27).y,LM(28).y),hip=(LM(23).y+LM(24).y)/2;s=f(ank-(ank-hip)*0.04)}
+ else s=100;
+ h=cl(h,5,80);t=cl(t,h+5,100);s=cl(s,t,100);
+ $('#sHead').value=h;$('#sTorso').value=t;$('#sShoe').value=s;showVals();
+}
+
+/* ---------- 抓特徵 ---------- */
+function analyze(applyAll){
+ if(!st.data)return;
+ computeMask();
+ const b=st.bbox;
+ if(!b){toast('找不到人物，試著調整背景容差或開啟 AI 辨識');drawSrc();return}
+ if(applyAll&&st.lm)slidersFromPose();
+ const hE=+$('#sHead').value/100,tE=+$('#sTorso').value/100,sS=+$('#sShoe').value/100;
+ const Y=f=>Math.round(b.y+f*b.h);
+ const band=(f0,f1)=>{const y0=Y(f0),y1=Y(f1);if(y1-y0<2)return null;const e=extentX(y0,y1);return e?{y0,y1,...e}:null};
+ const B={head:band(0,hE),torso:band(hE,tE),legs:band(tE,sS),feet:band(sS,1),lower:band(tE,1)};
+ st.bands=B;
+ const res=st.cls?extractAI(B):extractColor(B);
+ for(const k of Object.keys(res.r))setPal(k,res.r[k]);
+ if(applyAll!==false)for(const [id,v] of Object.entries(res.o))if(v)$('#'+id).value=v;
+ // 整張圖色盤（投影用）
+ const all=[],{data,mask}=st,step=Math.max(1,Math.floor(st.W*st.H/12000));
+ for(let i=0;i<mask.length;i+=step)if(mask[i])all.push([data[i*4],data[i*4+1],data[i*4+2]]);
+ st.gpal=kmeans(all,16,8).map(c=>c.c);
+ render();
+}
+
+// AI 模式：用分類結果＋骨架
+function extractAI(B){
+ const r={},o={},ALL={x0:0,x1:st.W,y0:0,y1:st.H};
+ const isSkin=c=>c&&dist(c.c||c,r.skin)<30;
+ // 頭髮、皮膚
+ const hair=dom(collect(ALL,0,0,1,1,[1]),3);if(hair)r.hair=hair.c;
+ const face=dom(collect(ALL,0,0,1,1,[3]),3),body=dom(collect(ALL,0,0,1,1,[2]),3);
+ r.skin=face?face.c:body?body.c:getPal('skin');
+ const H=r.hair||getPal('hair');
+ // 眼睛：眼睛骨架點附近最暗的像素
+ let eyeY=null,eyeD=null,eyeCx=null;
+ if(vis(2)&&vis(5)){
+  const a=LM(2),c=LM(5);eyeD=Math.hypot(a.x-c.x,a.y-c.y);eyeY=(a.y+c.y)/2;eyeCx=(a.x+c.x)/2;
+  const px=[...disk(a,eyeD*0.13),...disk(c,eyeD*0.13)].sort((p,q)=>lum(p)-lum(q));
+  let e=avg(px.slice(0,Math.max(1,Math.ceil(px.length*0.25))));
+  if(lum(e)>lum(r.skin)*0.6)e=shade(e,0.55);
+  r.eye=e;
+ }else r.eye=shade(H,0.55);
+ // 嘴巴
+ if(vis(9)&&vis(10)){
+  const m={x:(LM(9).x+LM(10).x)/2,y:(LM(9).y+LM(10).y)/2},w=Math.hypot(LM(9).x-LM(10).x,LM(9).y-LM(10).y);
+  const px=disk(m,w*0.2).sort((p,q)=>(q[0]-q[1])-(p[0]-p[1])); // 取最紅的部分
+  r.mouth=mix(avg(px.slice(0,Math.max(1,Math.ceil(px.length*0.4)))),r.skin,0.15);
+ }else r.mouth=mix(r.skin,[150,60,60],0.4);
+ // 上衣
+ const shirtCl=kmeans(collect(B.torso,0,0,1,1,[4,5]),3);
+ const shirt=shirtCl[0];r.shirt=shirt?shirt.c:getPal('shirt');
+ const acc=shirtCl.find(c=>c!==shirt&&c.f>0.1&&dist(c.c,r.shirt)>40);
+ r.accent=acc?acc.c:shade(r.shirt,lum(r.shirt)>150?0.72:1.45);
+ o.oShirt=acc&&acc.f>0.25?'jacket':'plain';
+ // 袖子：沿上臂、前臂取樣
+ const up={n:[0,0,0,0,0,0],px:[]},lo={n:[0,0,0,0,0,0],px:[]};
+ const shW=vis(11)&&vis(12)?Math.hypot(LM(11).x-LM(12).x,LM(11).y-LM(12).y):st.W*0.2;
+ const add=(acc2,s)=>{s.n.forEach((v,i)=>acc2.n[i]+=v);acc2.px.push(...s.px)};
+ for(const [s,e,w] of [[11,13,15],[12,14,16]]){
+  if(vis(s)&&vis(e)){add(up,sampleBone(LM(s),LM(e),shW*0.06));if(vis(w))add(lo,sampleBone(LM(e),LM(w),shW*0.05))}
+ }
+ const tot=n=>n[2]+n[3]+n[4]+n[5];
+ if(tot(up.n)>5){
+  o.oSleeve=skinFrac(up.n)>0.55?'none':(tot(lo.n)>5&&clothFrac(lo.n)>0.5?'long':'short');
+  const sc=dom(up.px);r.sleeve=sc&&o.oSleeve!=='none'?sc.c:r.shirt;
+ }else{
+  const side=classCount(B.torso,0,0.1,0.14,0.9),side2=classCount(B.torso,0.86,0.1,1,0.9);
+  const n=side.map((v,i)=>v+side2[i]);o.oSleeve=skinFrac(n)>0.5?'none':'long';r.sleeve=r.shirt;
+ }
+ // 下身
+ const lg=B.legs;
+ if(lg){
+  const cu=classCount(lg,0,0,1,0.45),cl=classCount(lg,0,0.55,1,1);
+  const pc=dom(collect(lg,0,0,1,1,[4,5]));
+  const sameAsShirt=pc&&dist(pc.c,r.shirt)<45;
+  // 膝蓋中間是布料 → 長裙；是背景或空隙 → 兩條腿分開＝褲子
+  let kneeGapCloth=null;
+  if(vis(25)&&vis(26)){
+   const pt=(k,a)=>vis(a)?{x:(LM(k).x+LM(a).x)/2,y:(LM(k).y+LM(a).y)/2}:LM(k); // 小腿中段
+   const a=pt(25,27),b=pt(26,28),d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(d>shW*0.3){
+    const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,half=Math.max(2,d*0.15);
+    kneeGapCloth=clothFrac(classCount({x0:cx-half,x1:cx+half,y0:cy-half,y1:cy+half},0,0,1,1));
+   }
+  }
+  if(clothFrac(cl)>0.5){o.oPants=(kneeGapCloth!==null?kneeGapCloth>0.6:sameAsShirt)?'longdress':'long';if(pc)r.pants=pc.c}
+  else if(clothFrac(cu)>0.3){o.oPants=sameAsShirt?'dress':'shorts';if(pc)r.pants=pc.c}
+  else{o.oPants='dress';r.pants=r.shirt}
+ }else if(B.torso){ // 只拍到上半身
+  r.pants=getPal('pants');
+ }
+ // 露腰：上身下半部中間是皮膚
+ if(B.torso&&o.oShirt!=='jacket'&&skinFrac(classCount(B.torso,0.3,0.6,0.7,0.95))>0.4&&o.oPants!=='dress'&&o.oPants!=='longdress')o.oShirt='crop';
+ // 鞋子：只看腳踝、腳跟、腳尖附近
+ const feetPts=[27,28,29,30,31,32].filter(vis).map(LM);
+ r.shoes=[62,52,48]; // 看不到腳時的預設深色
+ if(feetPts.length>=2){
+  const rad=shW*0.07,px=[];let n=[0,0,0,0,0,0];
+  for(const p of feetPts){const rr=Math.round(rad);for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++){const x=Math.round(p.x+dx),y=Math.round(p.y+dy+rad*0.4);if(x<0||y<0||x>=st.W||y>=st.H)continue;const i=y*st.W+x,c=st.cls[i];n[c]++;if(c===4||c===5)px.push(pxAt(i))}}
+  // 腳附近的布料可能是褲管，挑跟褲子差最多的那一群
+  const cl2=kmeans(px,3).filter(c=>c.f>0.12).sort((a,b)=>dist(b.c,r.pants||[0,0,0])-dist(a.c,r.pants||[0,0,0]));
+  if(cl2.length&&dist(cl2[0].c,r.pants||[0,0,0])>35)r.shoes=cl2[0].c;
+  else if(skinFrac(n)>0.5)r.shoes=mix(r.skin,[150,100,70],0.45);
+  else if(cl2.length)r.shoes=shade(cl2[0].c,0.8);
+ }
+ // 髮長：頭髮延伸到肩膀以下就是長髮
+ if(st.cls){
+  const shY=vis(11)&&vis(12)?(LM(11).y+LM(12).y)/2:(B.torso?B.torso.y0:st.H);
+  const chinY=vis(9)&&vis(10)?(LM(9).y+LM(10).y)/2+(shY-(LM(9).y+LM(10).y)/2)*0.35:(B.head?B.head.y0+(B.head.y1-B.head.y0)*0.8:shY);
+  const hipY=vis(23)&&vis(24)?(LM(23).y+LM(24).y)/2:shY+(shY-chinY)*3;
+  let t=0,bs=0,bc=0;const {W,H,cls}=st;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(cls[y*W+x]===1){t++;if(y>shY+(hipY-shY)*0.12)bs++;if(y>chinY)bc++}
+  o.oHair=t&&bs/t>0.1?'long':t&&bc/t>0.08?'medium':'short';
+  // 瀏海：額頭區域被頭髮蓋住的比例
+  if(eyeD){
+   const y0=Math.round(eyeY-eyeD*0.95),y1=Math.round(eyeY-eyeD*0.3),xs=[Math.round(eyeCx-eyeD*0.6),Math.round(eyeCx),Math.round(eyeCx+eyeD*0.6)];
+   const frac=(xa,xb)=>{let n=0,h=0;for(let y=Math.max(0,y0);y<Math.min(H,y1);y++)for(let x=Math.max(0,xa);x<Math.min(W,xb);x++){n++;if(cls[y*W+x]===1)h++}return n?h/n:0};
+   const L=frac(xs[0],xs[1]),R=frac(xs[1],xs[2]),A=(L+R)/2;
+   o.oFringe=A>0.55?'blunt':A>0.2?(Math.abs(L-R)>0.3?'side':'center'):'none';
+  }
+ }
+ o.oMode=[11,12,23,24].every(vis)?'photo':'pixel';
+ return {r,o};
+}
+
+// 簡易模式：只靠顏色（適合背景單純的插圖）
+function extractColor(B){
+ const r={},o={};const {head,torso,legs,feet}=B;
+ const hair=dom(collect(head,0.1,0,0.9,0.3));r.hair=hair?hair.c:getPal('hair');
+ const faceCl=kmeans(collect(head,0.22,0.38,0.78,0.9),5);
+ const skinC=faceCl.find(c=>c.f>0.12&&dist(c.c,r.hair)>40)||faceCl[0];
+ r.skin=skinC?skinC.c:getPal('skin');
+ const isSkin=c=>c&&dist(c.c||c,r.skin)<32;
+ const eyeC=faceCl.filter(c=>c!==skinC&&c.f>0.012&&dist(c.c,r.hair)>22&&dist(c.c,r.skin)>45&&lum(c.c)<lum(r.skin))
+  .sort((a,b)=>dist(b.c,r.skin)-dist(a.c,r.skin))[0];
+ r.eye=eyeC?eyeC.c:shade(r.hair,0.6);
+ r.mouth=mix(r.skin,[150,60,60],0.4);
+ const shirtCl=kmeans(collect(torso,0.3,0.12,0.7,0.85),3);
+ const shirtC=shirtCl.find(c=>!isSkin(c)&&c.f>0.15)||shirtCl[0];
+ r.shirt=shirtC?shirtC.c:getPal('shirt');
+ const accC=shirtCl.find(c=>c!==shirtC&&c.f>0.06&&dist(c.c,r.shirt)>40&&!isSkin(c));
+ r.accent=accC?accC.c:shade(r.shirt,lum(r.shirt)>140?0.7:1.45);
+ o.oShirt=accC&&accC.f>0.22?'jacket':'plain';
+ const sideTop=dom([...collect(torso,0,0.05,0.14,0.4),...collect(torso,0.86,0.05,1,0.4)]);
+ const sideLow=dom([...collect(torso,0,0.55,0.14,0.95),...collect(torso,0.86,0.55,1,0.95)]);
+ r.sleeve=sideTop&&!isSkin(sideTop)?sideTop.c:r.shirt;
+ o.oSleeve=!sideTop?'long':isSkin(sideTop)?'none':(sideLow&&isSkin(sideLow)?'short':'long');
+ const pantsCl=kmeans(collect(legs,0.1,0,0.9,0.5),3);
+ const pantsC=pantsCl.find(c=>!isSkin(c)&&c.f>0.15)||pantsCl[0];
+ if(pantsC)r.pants=pantsC.c;
+ const lowLeg=dom(collect(legs,0.1,0.55,0.9,1));
+ o.oPants=lowLeg&&isSkin(lowLeg)?'shorts':'long';
+ const shoeCl=kmeans(collect(feet,0,0.2,1,1),3);
+ const shoeC=shoeCl.find(c=>!isSkin(c)&&c.f>0.15)||shoeCl[0];
+ if(shoeC)r.shoes=shoeC.c;
+ const nearHair=px=>px.length?px.filter(p=>dist(p,r.hair)<35).length/px.length:0;
+ const sideHead=[...collect(head,0,0.55,0.16,1),...collect(head,0.84,0.55,1,1)];
+ let shoulder=[];
+ if(head&&torso){const sh={x0:head.x0,x1:head.x1,y0:torso.y0,y1:torso.y0+(torso.y1-torso.y0)*0.45};shoulder=[...collect(sh,0,0,0.22,1),...collect(sh,0.78,0,1,1)]}
+ o.oHair=nearHair(shoulder)>0.3?'long':nearHair(sideHead)>0.3?'medium':'short';
+ return {r,o};
+}
+
+/* ---------- 左邊來源圖 ---------- */
+const TINT={1:[255,90,90],2:[255,154,60],3:[255,210,74],4:[74,168,255],5:[180,107,255]};
+function drawSrc(){
+ if(!st.work)return;
+ const c=$('#src');c.width=st.W;c.height=st.H;const x=c.getContext('2d');
+ x.drawImage(st.work,0,0);
+ if(st.manual.on&&st.manual.boxes){drawManual(x);return}
+ if($('#showMask').checked&&st.mask){
+  const id=x.getImageData(0,0,st.W,st.H),d=id.data;
+  for(let i=0;i<st.mask.length;i++){
+   if(!st.mask[i]){d[i*4]=d[i*4]*0.25+20;d[i*4+1]=d[i*4+1]*0.25+20;d[i*4+2]=d[i*4+2]*0.25+45;d[i*4+3]=255}
+   else if(st.cls){const t=TINT[st.cls[i]];if(t){d[i*4]=d[i*4]*0.6+t[0]*0.4;d[i*4+1]=d[i*4+1]*0.6+t[1]*0.4;d[i*4+2]=d[i*4+2]*0.6+t[2]*0.4}}
+  }
+  x.putImageData(id,0,0);
+ }
+ {
+  if(st.lm){
+   x.fillStyle='#5fff5f';x.strokeStyle='rgba(95,255,95,.7)';x.lineWidth=2;
+   for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])
+    if(vis(a)&&vis(b)){x.beginPath();x.moveTo(LM(a).x,LM(a).y);x.lineTo(LM(b).x,LM(b).y);x.stroke()}
+   for(let i=0;i<33;i++)if(vis(i)){x.beginPath();x.arc(LM(i).x,LM(i).y,3,0,7);x.fill()}
+  }
+  // 照片貼圖的取樣框
+  const G=st.lastG;
+  if(G&&$('#oMode').value==='photo'){
+   x.strokeStyle='#33e6ff';x.lineWidth=1.5;
+   for(const k of ['head','body','rarm','larm','rleg','lleg']){const g=G[k];if(!g)continue;
+    const pts=[];for(let i=0;i<=10;i++)pts.push(g.map(0,i/10));for(let i=10;i>=0;i--)pts.push(g.map(1,i/10));
+    x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke()}
+  }
+ }
+ // 皮膚圖：畫出校正後每一面的位置
+ if(st.loadedSkin&&st.figs&&$('#oMode').value==='skin'){drawFigFrames(x,st.figs);return}
+ if(st.loadedSkin&&st.skinFit&&$('#oMode').value==='skin'){
+  const f=st.skinFit,P=parts($('#oSlim').value==='1');x.lineWidth=1;
+  for(const k in P)for(const [layer,col] of [['over','rgba(255,90,255,.8)'],['base','#33e6ff']])for(const fc of FACES){
+   const [u,v,w,h]=P[k][layer][fc];if(v>=f.rows)continue;x.strokeStyle=col;x.strokeRect(f.ox+u*f.sx,f.oy+v*f.sy,w*f.sx,h*f.sy)}
+  return;
+ }
+ const b=st.bbox;if(!b)return;
+ x.save();x.setLineDash([5,4]);x.strokeStyle='#5fbf4a';x.lineWidth=1.5;x.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+ x.setLineDash([]);x.strokeStyle='#ffd34a';x.fillStyle='#ffd34a';x.lineWidth=2;x.font='bold 16px "Microsoft JhengHei"';
+ const hv=+$('#sHead').value,tv=+$('#sTorso').value,sv=+$('#sShoe').value;
+ for(const [name,a,z] of [['頭',0,hv],['上身',hv,tv],['腿',tv,sv],['鞋',sv,100]]){
+  if(z-a<1)continue;
+  const ya=b.y+b.h*a/100,yz=b.y+b.h*z/100;
+  if(z<100){x.beginPath();x.moveTo(b.x-6,yz);x.lineTo(b.x+b.w+6,yz);x.stroke()}
+  x.shadowColor='#000';x.shadowBlur=4;x.fillText(name,b.x+b.w+8>st.W-40?b.x+4:b.x+b.w+8,(ya+yz)/2+6);x.shadowBlur=0;
+ }
+ x.restore();
+}
+function startPick(k){
+ if(!st.work){toast('先放一張圖片才能吸取顏色');return}
+ st.pickKey=k;$('#src').classList.add('picking');$('#pickHint').hidden=false;
+ document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('active',s.dataset.key===k));
+}
+function endPick(){st.pickKey=null;$('#src').classList.remove('picking');$('#pickHint').hidden=true;document.querySelectorAll('.sw').forEach(s=>s.classList.remove('active'))}
+$('#src').addEventListener('click',e=>{
+ if(!st.pickKey)return;
+ const r=e.target.getBoundingClientRect(),px=Math.floor((e.clientX-r.left)/r.width*st.W),py=Math.floor((e.clientY-r.top)/r.height*st.H);
+ const p=avg(disk({x:px,y:py},1));
+ if(p){setPal(st.pickKey,p);toast('已換成吸取的顏色');render()}
+ endPick();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')endPick()});
+
+/* ---------- 皮膚 UV ---------- */
+const uvBox=(u,v,w,h,d)=>({top:[u+d,v,w,d],bottom:[u+d+w,v,w,d],right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h]});
+function parts(slim){const aw=slim?3:4;return{
+ head:{base:uvBox(0,0,8,8,8),over:uvBox(32,0,8,8,8),size:[8,8,8],pos:[0,-12,0]},
+ body:{base:uvBox(16,16,8,12,4),over:uvBox(16,32,8,12,4),size:[8,12,4],pos:[0,-2,0]},
+ rarm:{base:uvBox(40,16,aw,12,4),over:uvBox(40,32,aw,12,4),size:[aw,12,4],pos:[-(4+aw/2),-2,0]},
+ larm:{base:uvBox(32,48,aw,12,4),over:uvBox(48,48,aw,12,4),size:[aw,12,4],pos:[4+aw/2,-2,0]},
+ rleg:{base:uvBox(0,16,4,12,4),over:uvBox(0,32,4,12,4),size:[4,12,4],pos:[-2,10,0]},
+ lleg:{base:uvBox(16,48,4,12,4),over:uvBox(0,48,4,12,4),size:[4,12,4],pos:[2,10,0]},
+}}
+const FRINGE={blunt:[3,3,3,3,3,3,3,3],side:[4,4,3,3,3,2,2,3],center:[4,3,3,2,2,3,3,4],none:[2,2,2,2,2,2,2,2]};
+
+/* ---------- 產生皮膚 ---------- */
+const skin=document.createElement('canvas');skin.width=skin.height=64;const sctx=skin.getContext('2d');
+function readOpt(){return{slim:$('#oSlim').value==='1',mode:$('#oMode').value,hair:$('#oHair').value,fringe:$('#oFringe').value,eye:$('#oEye').value,
+ shirt:$('#oShirt').value,sleeve:$('#oSleeve').value,pants:$('#oPants').value,noise:+$('#oNoise').value/100,
+ hairLayer:$('#oHairLayer').checked,mouth:$('#oMouth').checked,blush:$('#oBlush').checked,brow:$('#oBrow').checked,seed:st.seed,boost:+$('#oBoost').value/100,R:+$('#oRes').value/64}}
+
+/* ---------- 照片貼圖：依骨架把照片像素對到皮膚 ---------- */
+const V2={add:(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub:(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul:(a,k)=>({x:a.x*k,y:a.y*k}),len:a=>Math.hypot(a.x,a.y)};
+const lerpP=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+function nearestIdx(p,gp){let bi=0,bd=1e9;for(let j=0;j<gp.length;j++){const d=dist(p,gp[j]);if(d<bd){bd=d;bi=j}}return bi}
+// map(u,v) → 圖片座標；每格取 4×4 個點，用最多的色盤顏色（像素畫效果）
+function sampleGrid(map,w,h,gp){
+ const out=[],N=4;
+ for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){
+  const cnt=new Array(gp.length).fill(0),cc=[0,0,0,0,0,0];let fg=0;
+  for(let sy=0;sy<N;sy++)for(let sx=0;sx<N;sx++){
+   const p=map((cx+(sx+0.5)/N)/w,(cy+(sy+0.5)/N)/h),x=Math.round(p.x),y=Math.round(p.y);
+   if(x<0||y<0||x>=st.W||y>=st.H){cc[0]++;continue}
+   const i=y*st.W+x;cc[st.cls?st.cls[i]:(st.mask[i]?4:0)]++;
+   if(!st.mask[i])continue;fg++;cnt[nearestIdx(pxAt(i),gp)]++;
+  }
+  out.push({c:fg>=N*N*0.35?gp[cnt.indexOf(Math.max(...cnt))]:null,cls:cc});
+ }
+ return out;
+}
+const quadMap=(TL,TR,BL,BR)=>(u,v)=>lerpP(lerpP(TL,TR,u),lerpP(BL,BR,u),v);
+// 沿骨頭（A→B→C）取一條帶子，u=0 在圖片左邊
+function limbMap(pts,split,width){
+ return(u,v)=>{
+  let a,b,t;if(v<split){a=pts[0];b=pts[1];t=v/split}else{a=pts[1];b=pts[2];t=(v-split)/(1-split)}
+  const d=V2.sub(b,a),L=V2.len(d)||1;let n={x:-d.y/L,y:d.x/L};
+  if(n.x>0||(Math.abs(n.x)<1e-3&&n.y>0))n=V2.mul(n,-1);
+  return V2.add(lerpP(a,b,t),V2.mul(n,(0.5-u)*width));
+ }
+}
+function buildPhoto(o){
+ if(!st.gpal)return null;
+ const R=o.R||1,gp=st.gpal,G={},aw=o.slim?3:4;
+ const fin=()=>{for(const k of ['body','rarm','larm','rleg','lleg'])if(G[k])despeckle(G[k].grid,G[k].w*R,G[k].h*R);return G};
+ // 手動框選：直接用使用者拉的框
+ if(st.manual.on&&st.manual.kind==='parts'&&st.manual.boxes){
+  const B=st.manual.boxes,rm=b=>quadMap({x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x,y:b.y+b.h},{x:b.x+b.w,y:b.y+b.h});
+  const dims={head:[8,8],body:[8,12],rarm:[aw,12],larm:[aw,12],rleg:[4,12],lleg:[4,12]};
+  for(const k in dims){const b=B[k];if(!b)continue;const m=rm(b),[w,h]=dims[k];G[k]={grid:sampleGrid(m,w*R,h*R,gp),w,h,map:m}}
+  G.noCls=!st.cls;G.manual=true;
+  return fin();
+ }
+ if(!st.lm||![11,12,23,24].every(vis))return null;
+ const ls=LM(11),rs=LM(12),lh=LM(23),rh=LM(24),sc=lerpP(rs,ls,0.5),hc=lerpP(rh,lh,0.5);
+ const across=V2.sub(ls,rs),sw=V2.len(across);if(sw<4)return null;
+ const ax=V2.mul(across,1/sw),half=sw*0.55;
+ const bodyMap=quadMap(V2.sub(sc,V2.mul(ax,half)),V2.add(sc,V2.mul(ax,half)),V2.sub(hc,V2.mul(ax,half)),V2.add(hc,V2.mul(ax,half)));
+ G.body={grid:sampleGrid(bodyMap,8*R,12*R,gp),w:8,h:12,map:bodyMap};
+ const limb=(a,b,c,ext,split,width,cols)=>{
+  if(!vis(a))return null;
+  if(!vis(b)){ // 膝蓋被長裙蓋住：從臀部直直往下取到人物底部
+   if(a<23||!st.bbox)return null;
+   const A=LM(a),bot=st.bbox.y+st.bbox.h;if(bot-A.y<8)return null;
+   const m=limbMap([A,{x:A.x,y:(A.y+bot)/2},{x:A.x,y:bot}],0.5,width);return{grid:sampleGrid(m,cols*R,12*R,gp),w:cols,h:12,map:m};
+  }
+  const A=LM(a),B=LM(b);let C;
+  if(vis(c)){const Cr=LM(c);C=V2.add(Cr,V2.mul(V2.sub(Cr,B),ext))}else C=V2.add(B,V2.sub(B,A));
+  const m=limbMap([A,B,C],split,width);return{grid:sampleGrid(m,cols*R,12*R,gp),w:cols,h:12,map:m};
+ };
+ G.rarm=limb(12,14,16,0.25,0.45,sw*aw/8*1.1,aw);G.larm=limb(11,13,15,0.25,0.45,sw*aw/8*1.1,aw);
+ G.rleg=limb(24,26,28,0.3,0.45,sw*0.55,4);G.lleg=limb(23,25,27,0.3,0.45,sw*0.55,4);
+ // 頭：眼睛對第 4 列、嘴巴對第 6 列、兩眼距離＝3 格
+ if(vis(2)&&vis(5)&&vis(9)&&vis(10)){
+  const eye=lerpP(LM(2),LM(5),0.5),mouth=lerpP(LM(9),LM(10),0.5),down=V2.sub(mouth,eye),u=V2.len(down);
+  if(u>2){
+   const dv=V2.mul(down,1/u),rt={x:dv.y,y:-dv.x},colW=V2.len(V2.sub(LM(2),LM(5)))/3,rowH=u/2;
+   const m=(uu,vv)=>V2.add(eye,V2.add(V2.mul(rt,(uu*8-4)*colW),V2.mul(dv,(vv*8-4.5)*rowH)));
+   G.head={grid:sampleGrid(m,8*R,8*R,gp),w:8,h:8,map:m};
+   // 頭頂兩列多半是衣物 → 戴帽子／頭巾，頭頂改用那個顏色
+   let hairN=0,clothN=0;const cs=[];
+   G.head.grid.slice(0,16*R*R).forEach(c=>{hairN+=c.cls[1];const cl=c.cls[4]+c.cls[5];clothN+=cl;if(cl>c.cls[1]&&c.c)cs.push(c.c)});
+   if(clothN>hairN*1.5&&cs.length>=5*R*R){const d=dom(cs.concat(cs),2);if(d)G.hat=d.c}
+  }
+ }
+ return fin();
+}
+// 去雜點：跟上下左右都不同、且整格只出現一次的顏色，換成鄰居最多的顏色
+function despeckle(grid,w,h){
+ const key=c=>c?c.join(','):'',count={};grid.forEach(g=>{const k=key(g.c);count[k]=(count[k]||0)+1});
+ const out=grid.map(g=>g.c);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const c=grid[y*w+x].c;if(!c||count[key(c)]>2)continue;
+  const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>{const X=x+dx,Y=y+dy;return X>=0&&Y>=0&&X<w&&Y<h?grid[Y*w+X].c:null}).filter(Boolean);
+  if(nb.some(n=>key(n)===key(c))||!nb.length)continue;
+  const tally={};nb.forEach(n=>{tally[key(n)]=(tally[key(n)]||0)+1});
+  const best=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0][0];out[y*w+x]=nb.find(n=>key(n)===best);
+ }
+ out.forEach((c,i)=>grid[i].c=c);
+}
+
+function generate(o){
+ const R=o.R,SZ=64*R,P=parts(o.slim),img=new ImageData(SZ,SZ),D=img.data,rnd=mulberry32(o.seed);
+ // putHi：寫一個實際像素；put：寫一個「皮膚格」（128×128 時是 2×2 像素）
+ const putHi=(X,Y,c,noise=true)=>{if(!c)return;let [r,g,b]=c;const a=c.length>3?c[3]:255;
+  if(o.boost>0){const l=0.299*r+0.587*g+0.114*b,k=1+o.boost;r=l+(r-l)*k;g=l+(g-l)*k;b=l+(b-l)*k}
+  if(noise&&o.noise>0){const n=1+(rnd()-0.5)*2*o.noise;r*=n;g*=n;b*=n}
+  const i=(Y*SZ+X)*4;D[i]=clamp(r);D[i+1]=clamp(g);D[i+2]=clamp(b);D[i+3]=a};
+ const put=(x,y,c,noise=true)=>{if(!c)return;if(R===1){putHi(x,y,c,noise);return}
+  putHi(x*R,y*R,c,noise);const i0=(y*R*SZ+x*R)*4;
+  for(let dy=0;dy<R;dy++)for(let dx=0;dx<R;dx++){if(!dx&&!dy)continue;const i=((y*R+dy)*SZ+x*R+dx)*4;D[i]=D[i0];D[i+1]=D[i0+1];D[i+2]=D[i0+2];D[i+3]=D[i0+3]}};
+ const paint=(uv,fn)=>{for(const f of FACES){const [u,v,w,h]=uv[f];for(let y=0;y<h;y++)for(let x=0;x<w;x++)put(u+x,v+y,fn(f,x,y,w,h))}};
+
+ const G=o.mode==='photo'?buildPhoto(o):null;st.lastG=G;
+ const H=(G&&G.hat)||getPal('hair'),Hd=shade(H,0.75),Hl=shade(H,1.12),S=getPal('skin'),Sd=shade(S,0.86),E=getPal('eye'),Ed=shade(E,0.6),
+  W=[246,246,246],M=getPal('mouth'),BL=mix(S,[255,110,130],0.35),
+  Sh=getPal('shirt'),Ac=getPal('accent'),Sl=getPal('sleeve'),Pa=getPal('pants'),Pd=shade(Pa,0.8),So=getPal('shoes');
+ const dress=o.pants==='dress'||o.pants==='longdress';
+ const Sk=dress?Pa:Pa; // 裙子用「褲子／裙子」色
+ const so=Math.floor(rnd()*5);
+ const hairPx=(x,y)=>((x*3+so+(y>5?1:0))%5===0)?Hd:(rnd()<0.1?Hl:H);
+ const fr=FRINGE[o.fringe],sideLen=o.hair==='short'?0:o.hair==='medium'?6:8,backLen=o.hair==='short'?6:8;
+ const front=(f,x,w)=>f==='right'?x/(w-1):1-x/(w-1); // 1 = 靠臉那一側
+
+ // 頭
+ paint(P.head.base,(f,x,y,w,h)=>{
+  if(f==='top')return hairPx(x,y);
+  if(f==='bottom')return S;
+  if(f==='back')return y<backLen?hairPx(x,y):Sd;
+  if(f==='right'||f==='left'){const fr2=front(f,x,w);
+   if(y<=1||(y===2&&fr2<0.9))return hairPx(x,y);
+   if(fr2<0.45&&y<backLen)return hairPx(x,y);
+   if(o.hair!=='short'&&fr2<0.6&&y<backLen)return hairPx(x,y);
+   if(o.hair!=='short'&&fr2>=0.85&&y<sideLen)return hairPx(x,y);
+   if(y>=4&&y<=5&&fr2>0.45&&fr2<0.75)return Sd;
+   return S}
+  if(y<fr[x])return hairPx(x,y);
+  if(sideLen&&(x===0||x===7)&&y<sideLen)return hairPx(x,y);
+  if(y===fr[x])return Sd;
+  return featureAt(x,y)||S;
+ });
+ function featureAt(x,y){
+  if(o.brow&&y===3&&[1,2,5,6].includes(x))return Hd;
+  if(o.eye==='classic'&&y===4){if(x===1||x===6)return W;if(x===2||x===5)return E}
+  if(o.eye==='big'&&(y===4||y===5)&&[1,2,5,6].includes(x)){if(y===4)return(x===2||x===5)?W:Ed;return E}
+  if(o.eye==='dot'&&y===4&&(x===2||x===5))return Ed;
+  if(o.blush&&y===5&&(x===1||x===6)&&o.eye!=='big')return BL;
+  if(o.blush&&y===6&&(x===1||x===6)&&o.eye==='big')return BL;
+  if(o.mouth&&y===6&&(x===3||x===4))return M;
+  return null;
+ }
+ // 照片貼圖：頭的正面依照片決定哪些格子是頭髮（瀏海形狀照原圖）
+ const headHair=new Array(64).fill(null);
+ if(G&&G.head){
+  const [u0,v0]=P.head.base.front,N=8*R,fine=new Array(N*N).fill(false);
+  G.head.grid.forEach((cell,i)=>{
+   const x=i%N,y=(i-x)/N,y8=Math.floor(y/R),cc=cell.cls,hairN=cc[1],skinN=cc[2]+cc[3],clothN=cc[4]+cc[5];
+   let c,isHair=false,noise=true;
+   if(G.noCls){c=cell.c||S;noise=false}   // 手動框選的插圖：直接用原圖顏色
+   else if(hairN>0&&hairN>=skinN&&hairN>=clothN){isHair=true;const l=cell.c?lum(cell.c):lum(H);c=l<lum(H)-14?Hd:l>lum(H)+18?Hl:H}
+   else if(skinN>0&&skinN>=clothN)c=S;
+   else if(clothN>0){c=cell.c||H;noise=false;isHair=!!G.hat&&y8<4}  // 帽子、頭巾、眼鏡
+   else{isHair=y8<4;c=y8<4?H:S}
+   fine[i]=isHair;
+   if(!isHair&&y>=R&&y8<7&&fine[i-N*R]===true&&c===S)c=Sd; // 瀏海下的陰影
+   putHi(u0*R+x,v0*R+y,c,noise);
+  });
+  for(let i=0;i<64;i++){const x=i%8,y=(i-x)/8;let n=0;for(let dy=0;dy<R;dy++)for(let dx=0;dx<R;dx++)n+=fine[(y*R+dy)*N+x*R+dx];headHair[i]=n*2>=R*R}
+  if(!G.noCls)for(let i=0;i<64;i++){const x=i%8,y=(i-x)/8;if(headHair[i])continue;const f=featureAt(x,y);if(f)put(u0+x,v0+y,f)}
+ }
+ if(o.hairLayer)paint(P.head.over,(f,x,y,w,h)=>{
+  if(f==='top')return hairPx(x,y);
+  if(f==='bottom')return null;
+  if(f==='front'){if(o.mode==='project')return null;if(G&&G.head&&!headHair[y*8+x])return null;if(y<2)return hairPx(x,y);if(y===2&&fr[x]>=3&&(x+so)%2===0)return Hd;return null}
+  if(f==='back')return(y<backLen-1||(y===backLen-1&&(x+so)%2===0))?hairPx(x,y):null;
+  const fr2=front(f,x,w);
+  if(y<2)return hairPx(x,y);
+  if(fr2<0.5&&y<backLen-1)return hairPx(x,y);
+  if(sideLen&&fr2>=0.85&&y<sideLen-1)return hairPx(x,y);
+  return null;
+ });
+
+ // 身體
+ const shirtAt=(f,x,y)=>{
+  if(o.shirt==='stripe'&&f!=='top'&&y%3===1)return Ac;
+  if(f==='front'){
+   if(o.shirt==='jacket'&&x>=2&&x<=5&&y>=1)return Ac;
+   if(o.shirt==='zip'&&(x===3||x===4)&&y>=1)return Ac;
+  }
+  return Sh};
+ paint(P.body.base,(f,x,y)=>{
+  if(f==='top')return(x>=3&&x<=4&&y>=1&&y<=2)?S:Sh;
+  if(f==='bottom')return dress?Sk:Pa;
+  if(dress&&y>=9)return y===9?shade(Sk,0.85):Sk;   // 裙腰
+  if(!dress&&y===10)return Pd;   // 腰帶
+  if(!dress&&y===11)return Pa;
+  if(o.shirt==='crop'&&y>=7)return f==='front'&&y===8&&(x===3||x===4)?Sd:S; // 露腰（含肚臍）
+  if(f==='front'){
+   if(y===0&&(x===3||x===4))return S;
+   if(y===0&&(x===2||x===5))return o.shirt==='jacket'?Sh:shade(Sh,0.8);
+  }
+  return shirtAt(f,x,y);
+ });
+ // 身體外層：長髮披背、裙襬上緣
+ paint(P.body.over,(f,x,y)=>{
+  if(o.hair==='long'&&f==='back'&&(y<4||(y===4&&(x+so)%2===0)))return hairPx(x,y);
+  if(dress&&!(G&&G.body)&&y>=10&&f!=='top'&&f!=='bottom')return Sk;
+  return null;
+ });
+
+ // 手臂
+ const sl=o.sleeve==='long'?10:o.sleeve==='short'?4:0;
+ const arm=(f,x,y)=>{
+  if(f==='top')return sl?Sl:S;
+  if(f==='bottom')return Sd;
+  if(y<sl)return(o.sleeve==='long'&&y===sl-1)?shade(Sl,0.8):(o.shirt==='stripe'&&y%3===1?Ac:Sl);
+  return S};
+ paint(P.rarm.base,arm);paint(P.larm.base,arm);
+
+ // 腿
+ const pl=o.pants==='long'?9:o.pants==='shorts'?5:0;
+ const skirtLen=o.pants==='longdress'?9:o.pants==='dress'?4:0;
+ const leg=inner=>(f,x,y)=>{
+  if(f==='top')return dress?Sk:Pa;
+  if(f==='bottom')return shade(So,0.7);
+  if(y>=9)return y===9?shade(So,1.12):y===11?shade(So,0.8):So;
+  if(y<skirtLen)return Sk;
+  if(y<pl)return f===inner?shade(Pa,0.88):Pa;
+  return S};
+ paint(P.rleg.base,leg('left'));paint(P.lleg.base,leg('right'));
+ // 照片貼圖：身體、手臂、腿照原圖取樣；背面用正面左右翻轉，側面延伸邊緣
+ const applyLimb=(uv,g)=>{
+  if(!g)return;const w=g.w*R,grid=g.grid,at=(x,y)=>grid[y*w+x].c;
+  for(const f of ['front','back','right','left','top']){const [u0,v0,fw,fh]=uv[f].map(v=>v*R);
+   for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+    const xx=Math.min(w-1,x);
+    const c=f==='front'?at(xx,y):f==='back'?at(w-1-xx,y):f==='right'?at(0,y):f==='left'?at(w-1,y):at(xx,0);
+    if(c)putHi(u0+x,v0+y,c,false)}}
+ };
+ if(G){applyLimb(P.body.base,G.body);applyLimb(P.rarm.base,G.rarm);applyLimb(P.larm.base,G.larm);applyLimb(P.rleg.base,G.rleg);applyLimb(P.lleg.base,G.lleg)}
+ if(dress&&!(G&&G.rleg)){ // 裙襬外層，比腿寬一點，看起來會張開
+  const flare=(inner)=>(f,x,y)=>{
+   if(f==='top'||f==='bottom'||f===inner)return null;
+   if(y<skirtLen)return y===skirtLen-1?shade(Sk,0.85):Sk;
+   if(y===skirtLen&&o.pants==='dress'&&(x+so)%2===0)return shade(Sk,0.85);
+   return null};
+  paint(P.rleg.over,flare('left'));paint(P.lleg.over,flare('right'));
+ }
+
+ // 圖片投影（只換正面）
+ if(o.mode==='project'&&st.bands&&st.gpal){
+  const B=st.bands,gp=[...st.gpal];
+  const sub=(r,fx0,fx1)=>r?{x0:r.x0+(r.x1-r.x0)*fx0,x1:r.x0+(r.x1-r.x0)*fx1,y0:r.y0,y1:r.y1}:null;
+  const jobs=[[B.head,P.head.base.front],[sub(B.torso,0.22,0.78),P.body.base.front],[sub(B.torso,0,0.22),P.rarm.base.front],
+   [sub(B.torso,0.78,1),P.larm.base.front],[sub(B.lower,0,0.5),P.rleg.base.front],[sub(B.lower,0.5,1),P.lleg.base.front]];
+  for(const [rect,uv] of jobs){if(!rect)continue;const cells=project(rect,uv[2],uv[3],gp);
+   cells.forEach((c,i)=>{if(c)put(uv[0]+i%uv[2],uv[1]+Math.floor(i/uv[2]),c,false)})}
+ }
+ return img;
+}
+function project(rect,w,h,gp){
+ const out=[],cw=(rect.x1-rect.x0)/w,ch=(rect.y1-rect.y0)/h,{W,mask}=st;
+ for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){
+  const x0=Math.floor(rect.x0+cx*cw),x1=Math.max(x0+1,Math.floor(rect.x0+(cx+1)*cw));
+  const y0=Math.floor(rect.y0+cy*ch),y1=Math.max(y0+1,Math.floor(rect.y0+(cy+1)*ch));
+  const cnt=new Array(gp.length).fill(0);let fg=0,tot=0;
+  for(let y=y0;y<y1&&y<st.H;y++)for(let x=x0;x<x1&&x<W;x++){tot++;const i=y*W+x;if(!mask[i])continue;fg++;
+   const p=pxAt(i);let bi=0,bd=1e9;gp.forEach((c,j)=>{const d=dist(p,c);if(d<bd){bd=d;bi=j}});cnt[bi]++}
+  if(!tot||fg/tot<0.4){out.push(null);continue}
+  out.push(gp[cnt.indexOf(Math.max(...cnt))]);
+ }
+ return out;
+}
+
+/* ---------- 3D 預覽 ---------- */
+let partEls=[],faceEls=[],builtKey=null;
+function build3D(slim,R=1){
+ const model=$('#model');model.innerHTML='';partEls=[];faceEls=[];builtKey=slim+'/'+R;
+ const P=parts(slim),swing={head:0,body:0,rarm:1,larm:-1,rleg:-1,lleg:1};
+ for(const [name,p] of Object.entries(P)){
+  const g=document.createElement('div');g.className='part';model.appendChild(g);
+  partEls.push({el:g,x:p.pos[0]*S3,top:(p.pos[1]-p.size[1]/2)*S3,hh:p.size[1]/2*S3,swing:swing[name]});
+  for(const layer of ['base','over']){
+   const inf=layer==='over'?(name==='head'?0.5:0.25):0,[w,h,d]=p.size;
+   const W=(w+2*inf)*S3,H=(h+2*inf)*S3,D=(d+2*inf)*S3;
+   const defs={front:[W,H,`translateZ(${D/2}px)`],back:[W,H,`rotateY(180deg) translateZ(${D/2}px)`],
+    right:[D,H,`rotateY(-90deg) translateZ(${W/2}px)`],left:[D,H,`rotateY(90deg) translateZ(${W/2}px)`],
+    top:[W,D,`rotateX(90deg) translateZ(${H/2}px)`],bottom:[W,D,`rotateX(-90deg) translateZ(${H/2}px)`]};
+   for(const f of FACES){const [fw,fh,tr]=defs[f],uv=p[layer][f].map(v=>v*R);
+    const c=document.createElement('canvas');c.width=uv[2];c.height=uv[3];c.className='face'+(layer==='over'?' over':'');
+    c.style.cssText=`width:${fw}px;height:${fh}px;left:${-fw/2}px;top:${-fh/2}px;transform:${tr}`;
+    g.appendChild(c);faceEls.push({c,uv})}
+  }
+ }
+ placeParts(0);
+}
+function placeParts(t){
+ const walk=$('#walk').checked;
+ for(const p of partEls){const a=walk?Math.sin(t)*p.swing*28:0;
+  p.el.style.transform=`translate3d(${p.x}px,${p.top}px,0) rotateX(${a}deg) translateY(${p.hh}px)`}
+}
+function update3D(){for(const {c,uv} of faceEls){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(skin,uv[0],uv[1],uv[2],uv[3],0,0,uv[2],uv[3])}}
+
+let ang=20,tilt=-12,drag=null,lastT=performance.now(),walkT=0;
+const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;ang+=(e.clientX-drag.x)*0.6;tilt=Math.max(-60,Math.min(60,tilt-(e.clientY-drag.y)*0.4));drag={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',()=>drag=null);
+document.querySelectorAll('[data-ang]').forEach(b=>b.addEventListener('click',()=>{ang=+b.dataset.ang;tilt=-12;$('#autoRot').checked=false}));
+$('#showOver').addEventListener('change',e=>stage.classList.toggle('hideOver',!e.target.checked));
+function loop(t){
+ const dt=Math.min(50,t-lastT);lastT=t;
+ if($('#autoRot').checked&&!drag)ang+=dt*0.025;
+ $('#model').style.transform=`rotateX(${tilt}deg) rotateY(${ang}deg)`;
+ if($('#walk').checked){walkT+=dt*0.006;placeParts(walkT)}
+ requestAnimationFrame(loop);
+}
+$('#walk').addEventListener('change',()=>{walkT=0;placeParts(0)});
+
+/* ---------- 繪製流程 ---------- */
+function render(){
+ const o=readOpt();
+ const SZ=64*o.R;
+ if(skin.width!==SZ){skin.width=skin.height=SZ}
+ sctx.clearRect(0,0,SZ,SZ);
+ if(o.mode==='skin'&&st.loadedSkin){
+  if(st.loadedSkin.width!==SZ){const rep=rebuildLoadedSkin();skinStatus(rep)}
+  sctx.putImageData(st.loadedSkin,0,0);st.lastG=null}
+ else sctx.putImageData(generate(o),0,0);
+ const tvc=$('#texView');if(tvc.width!==SZ){tvc.width=tvc.height=SZ}
+ const tv=tvc.getContext('2d');tv.clearRect(0,0,SZ,SZ);tv.drawImage(skin,0,0);
+ if(builtKey!==o.slim+'/'+o.R)build3D(o.slim,o.R);
+ update3D();
+ drawSrc();
+}
+
+/* ---------- 下載 ---------- */
+function saveCanvas(c,name){c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png')}
+$('#dl').addEventListener('click',()=>{saveCanvas(skin,`minecraft-skin-${readOpt().slim?'alex':'steve'}-${skin.width}.png`);toast('已下載皮膚 PNG')});
+$('#dlBig').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(skin,0,0,512,512);saveCanvas(c,'minecraft-skin-preview-512.png')});
+
+/* ---------- 控制項 ---------- */
+const vals=[['sHead','vHead','%'],['sTorso','vTorso','%'],['sShoe','vShoe','%'],['tol','vTol',''],['oNoise','vNoise','%'],['oBoost','vBoost','%']];
+function showVals(){vals.forEach(([s,v,u])=>$('#'+v).textContent=$('#'+s).value+u)}showVals();
+let tmr=null;const later=fn=>{clearTimeout(tmr);tmr=setTimeout(fn,120)};
+['sHead','sTorso','sShoe'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+ let h=+$('#sHead').value,t=+$('#sTorso').value,s=+$('#sShoe').value;
+ if(t<h+5)$('#sTorso').value=t=h+5;if(s<t)$('#sShoe').value=s=t;
+ showVals();drawSrc();later(()=>analyze(false))}));
+$('#tol').addEventListener('input',()=>{showVals();later(()=>analyze(false))});
+$('#oNoise').addEventListener('input',()=>{showVals();render()});
+$('#oBoost').addEventListener('input',()=>{showVals();render()});
+$('#copyPrompt').addEventListener('click',()=>{const t=$('#aiPrompt');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(()=>document.execCommand('copy')).finally(()=>toast('指令已複製'))});
+
+/* ---------- 手動框選：使用者自己拉區域框 ---------- */
+const MANUAL_PARTS=[['head','頭（整顆，含頭髮）','#ffd34a'],['body','身體（肩膀到腰）','#33e6ff'],['rarm','右手（畫面左邊）','#ff7ad9'],
+ ['larm','左手（畫面右邊）','#c98bff'],['rleg','右腳（畫面左邊）','#7dff7a'],['lleg','左腳（畫面右邊）','#ffa04a']];
+function refreshManualBtn(){
+ $('#manualBtn').textContent=st.manual.on?'✅ 完成手動框選':'✋ 手動框選';
+ $('#backBoxBtn').hidden=!(st.manual.on&&st.manual.kind==='turn');
+ const h=$('#manualHint');h.hidden=!st.manual.on;
+ if(st.manual.on)h.textContent=st.manual.kind==='turn'
+  ?'零件拼貼：青色是正面、黃色是背面，各有頭、身體、兩隻手、兩隻腳 6 個框。把每個框拖到對應的零件上、拉四個角框好；零件大小不一樣沒關係，會各自拉伸成標準尺寸。正面圖裡人物的右手在畫面左邊，背面圖相反。'
+  :st.manual.kind==='sheet'
+  ?'拖曳青色外框，對齊皮膚圖的整張 64×64 範圍（頭頂在左上角、腳在最下面）。拉四個角可以縮放，裡面的格線會跟著對齊。'
+  :'拖曳 6 個彩色框分別框住：頭、身體、右手、左手、右腳、左腳（人物的右手在畫面左邊）。拉四個角可以改大小，右邊皮膚會即時更新。';
+}
+function rectOfMap(m){const pts=[m(0,0),m(1,0),m(0,1),m(1,1)];const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+function defaultBoxes(){
+ const b=st.bbox||{x:st.W*0.2,y:st.H*0.05,w:st.W*0.6,h:st.H*0.9},G=st.lastG,B=st.bands||{};
+ const fr=(r,fx0,fx1,fy0=0,fy1=1)=>r?{x:r.x0+(r.x1-r.x0)*fx0,y:r.y0+(r.y1-r.y0)*fy0,w:(r.x1-r.x0)*(fx1-fx0),h:(r.y1-r.y0)*(fy1-fy0)}:null;
+ const bb=(fx0,fx1,fy0,fy1)=>({x:b.x+b.w*fx0,y:b.y+b.h*fy0,w:b.w*(fx1-fx0),h:b.h*(fy1-fy0)});
+ const out={};
+ for(const [k] of MANUAL_PARTS){if(G&&G[k]&&G[k].map){out[k]=rectOfMap(G[k].map);continue}}
+ out.head=out.head||fr(B.head,0.15,0.85)||bb(0.3,0.7,0,0.22);
+ out.body=out.body||fr(B.torso,0.25,0.75)||bb(0.3,0.7,0.22,0.55);
+ out.rarm=out.rarm||fr(B.torso,0,0.22)||bb(0.1,0.3,0.22,0.55);
+ out.larm=out.larm||fr(B.torso,0.78,1)||bb(0.7,0.9,0.22,0.55);
+ out.rleg=out.rleg||fr(B.lower,0.1,0.5)||bb(0.3,0.5,0.55,1);
+ out.lleg=out.lleg||fr(B.lower,0.5,0.9)||bb(0.5,0.7,0.55,1);
+ return out;
+}
+function toggleManual(){
+ if(!st.work){toast('先放一張圖片');return}
+ st.manual.on=!st.manual.on;
+ if(st.manual.on){
+  st.manual.kind=$('#oMode').value==='skin'&&st.figs?'turn':$('#oMode').value==='skin'&&st.skinFit?'sheet':'parts';
+  if(st.manual.kind==='turn'){st.manual.boxes={};for(const v of ['front','back'])if(st.figs[v])for(const k of FIG_PARTS)st.manual.boxes[v+'.'+k]={...st.figs[v].parts[k]}}
+  else if(st.manual.kind==='sheet'){const f=st.skinFit;st.manual.boxes={sheet:{x:f.ox,y:f.oy,w:64*f.sx,h:f.rows*f.sy}}}
+  else{
+   if(!st.mask){st.cls=null;computeMask()}
+   if(!st.gpal){const all=[],{data,mask}=st,step=Math.max(1,Math.floor(st.W*st.H/12000));for(let i=0;i<mask.length;i+=step)if(mask[i])all.push(pxAt(i));st.gpal=kmeans(all,16,8).map(c=>c.c)}
+   st.manual.boxes=defaultBoxes();$('#oMode').value='photo';
+  }
+  st.manual.sel=null;
+ }
+ refreshManualBtn();applyManual();
+}
+function applyManual(){
+ if(st.manual.on&&st.manual.kind==='turn'&&st.manual.boxes){
+  st.figs=figsFromBoxes();
+  const rep=rebuildLoadedSkin();skinStatus(rep);
+ }
+ if(st.manual.on&&st.manual.kind==='sheet'&&st.manual.boxes){
+  const b=st.manual.boxes.sheet,rows=st.skinFit.rows;
+  st.skinFit={...st.skinFit,ox:b.x,oy:b.y,sx:b.w/64,sy:b.h/rows};
+  const rep=rebuildLoadedSkin();$('#oSlim').value=rep.slim?'1':'0';skinStatus(rep);
+ }
+ render();
+}
+function figsFromBoxes(){const B=st.manual.boxes,f={front:null,back:null};
+ for(const v of ['front','back']){if(!FIG_PARTS.some(k=>B[v+'.'+k]))continue;f[v]={parts:{}};for(const k of FIG_PARTS)f[v].parts[k]=B[v+'.'+k]}
+ return f}
+function toggleBackBoxes(){
+ if(!st.manual.on||st.manual.kind!=='turn')return;const B=st.manual.boxes;
+ if(B['back.head']){for(const k of FIG_PARTS)delete B['back.'+k];toast('已拿掉背面框：背面會用正面左右翻轉')}
+ else{const fr=figsFromBoxes().front.parts,xs=FIG_PARTS.map(k=>fr[k].x+fr[k].w),dx=Math.max(...xs)-Math.min(...FIG_PARTS.map(k=>fr[k].x))+st.W*0.03;
+  for(const k of FIG_PARTS)B['back.'+k]={...fr[k],x:Math.min(st.W-fr[k].w,fr[k].x+dx)};toast('已加上背面框（黃色），拖到背面的零件上')}
+ applyManual();
+}
+$('#assembleBtn').addEventListener('click',startAssembly);
+$('#backBoxBtn').addEventListener('click',toggleBackBoxes);
+$('#manualBtn').addEventListener('click',toggleManual);
+function drawManual(x){
+ const sel=st.manual.sel,lw=Math.max(1.5,st.W/360);
+ x.save();x.font=`bold ${Math.round(Math.max(12,st.W/45))}px "Microsoft JhengHei"`;
+ if(st.manual.kind==='turn'){drawFigFrames(x,figsFromBoxes(),true)}
+ else if(st.manual.kind==='sheet'){
+  const b=st.manual.boxes.sheet,rows=st.skinFit.rows,sx=b.w/64,sy=b.h/rows,P=parts($('#oSlim').value==='1');
+  x.lineWidth=1;
+  for(const k in P)for(const [layer,col] of [['over','rgba(255,90,255,.75)'],['base','rgba(51,230,255,.9)']])for(const fc of FACES){
+   const [u,v,w,h]=P[k][layer][fc];if(v>=rows)continue;x.strokeStyle=col;x.strokeRect(b.x+u*sx,b.y+v*sy,w*sx,h*sy)}
+  x.lineWidth=lw*1.5;x.strokeStyle='#33e6ff';x.strokeRect(b.x,b.y,b.w,b.h);handles(x,b,'#33e6ff');
+ }else{
+  for(const [k,name,col] of MANUAL_PARTS){const b=st.manual.boxes[k];if(!b)continue;
+   x.lineWidth=k===sel?lw*2:lw;x.strokeStyle=col;x.fillStyle=col+'22';x.fillRect(b.x,b.y,b.w,b.h);x.strokeRect(b.x,b.y,b.w,b.h);
+   if(k==='head'){x.setLineDash([3,3]);x.beginPath();x.moveTo(b.x,b.y+b.h*4.5/8);x.lineTo(b.x+b.w,b.y+b.h*4.5/8);x.stroke();x.setLineDash([])}
+   handles(x,b,col);x.fillStyle=col;x.shadowColor='#000';x.shadowBlur=4;x.fillText(name.split('（')[0],b.x+3,b.y-4);x.shadowBlur=0}
+ }
+ x.restore();
+}
+// 方塊人框：外框＋頭／身體／手／腳的分隔線
+function drawFigFrames(x,figs,withHandles){
+ x.save();x.font=`bold ${Math.round(Math.max(11,st.W/55))}px "Microsoft JhengHei"`;
+ for(const [view,name,col] of [['front','正面','#33e6ff'],['back','背面','#ffd34a']]){const f=figs[view];if(!f)continue;
+  for(const k of FIG_PARTS){const r=f.parts[k];if(!r)continue;const sel=st.manual.on&&st.manual.sel===view+'.'+k;
+   x.strokeStyle=col;x.lineWidth=sel?Math.max(2.5,st.W/180):Math.max(1.2,st.W/400);x.strokeRect(r.x,r.y,r.w,r.h);
+   if(withHandles){x.fillStyle=col+'18';x.fillRect(r.x,r.y,r.w,r.h);handles(x,r,col);
+    x.fillStyle=col;x.shadowColor='#000';x.shadowBlur=3;x.fillText(name+FIG_LABEL[k],r.x+2,r.y+Math.max(11,st.W/55)+1);x.shadowBlur=0}}
+  if(!withHandles&&f.parts.head){x.fillStyle=col;x.shadowColor='#000';x.shadowBlur=4;x.fillText(name,f.parts.head.x,f.parts.head.y-5);x.shadowBlur=0}}
+ x.restore();
+}
+function handles(x,b,col){const s=Math.max(6,st.W/90);x.fillStyle=col;for(const [hx,hy] of [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]])x.fillRect(hx-s/2,hy-s/2,s,s)}
+let mdrag=null,mraf=0;
+const srcPt=e=>{const c=$('#src'),r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*st.W,y:(e.clientY-r.top)/r.height*st.H,k:st.W/r.width}};
+$('#src').addEventListener('pointerdown',e=>{
+ if(!st.manual.on||st.pickKey||!st.manual.boxes)return;
+ const p=srcPt(e),tol=12*p.k,keys=st.manual.kind==='turn'?[st.manual.sel,...Object.keys(st.manual.boxes)].filter(Boolean):st.manual.kind==='sheet'?['sheet']:[st.manual.sel,...MANUAL_PARTS.map(m=>m[0])].filter(Boolean);
+ for(const k of keys){const b=st.manual.boxes[k];if(!b)continue;
+  const corners=[['tl',b.x,b.y],['tr',b.x+b.w,b.y],['bl',b.x,b.y+b.h],['br',b.x+b.w,b.y+b.h]];
+  const c=corners.find(([,cx,cy])=>Math.abs(p.x-cx)<tol&&Math.abs(p.y-cy)<tol);
+  if(c||(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)){
+   mdrag={k,mode:c?c[0]:'move',p0:p,b0:{...b}};st.manual.sel=k==='sheet'?null:k;$('#src').setPointerCapture(e.pointerId);e.preventDefault();drawSrc();return}
+ }
+});
+$('#src').addEventListener('pointermove',e=>{
+ if(!mdrag)return;const p=srcPt(e),dx=p.x-mdrag.p0.x,dy=p.y-mdrag.p0.y,b0=mdrag.b0;let b={...b0};
+ if(mdrag.mode==='move'){b.x=b0.x+dx;b.y=b0.y+dy}
+ else{let x0=b0.x,y0=b0.y,x1=b0.x+b0.w,y1=b0.y+b0.h;
+  if(mdrag.mode[1]==='l')x0+=dx;else x1+=dx;if(mdrag.mode[0]==='t')y0+=dy;else y1+=dy;
+  b={x:Math.min(x0,x1),y:Math.min(y0,y1),w:Math.max(4,Math.abs(x1-x0)),h:Math.max(4,Math.abs(y1-y0))}}
+ st.manual.boxes[mdrag.k]=b;
+ if(!mraf)mraf=requestAnimationFrame(()=>{mraf=0;applyManual()});
+});
+$('#src').addEventListener('pointerup',()=>{mdrag=null});
+$('#oSlim').addEventListener('change',()=>{if($('#oMode').value==='skin'&&st.figs){const rep=rebuildLoadedSkin();skinStatus(rep);render()}});
+$('#oRes').addEventListener('change',()=>{if($('#oMode').value==='skin'&&(st.skinFit||st.figs)){const rep=rebuildLoadedSkin();skinStatus(rep)}render()});
+
+/* ---------- AI 一鍵生圖：交給「生圖小幫手」Tampermonkey 腳本打開 Gemini／ChatGPT 並自動送出 ---------- */
+const GEN_PROMPTS={
+ turn:['參考這張照片裡的人物，畫成 Minecraft 方塊人角色的「正面圖」和「背面圖」，左右並排在同一張圖：左邊是正面、右邊是背面。',
+  '規格一定要照做：',
+  '・兩個人物一樣大，頭頂和腳底對齊，中間留白分開，不要重疊。',
+  '・身體正對前方不轉向；雙手垂直貼在身體兩側，雙腳併攏站直。',
+  '・標準 Minecraft 比例：頭是 8×8 正方形，身體寬 8 高 12，手臂寬 4 高 12，腿寬 4 高 12（整個人寬 16、高 32）。',
+  '・平面正視圖，沒有透視、沒有陰影、沒有地板、沒有文字，純白背景；清楚的方形像素，每一格大小一致。',
+  '保留人物的髮型、髮色、瀏海、膚色、眼睛、衣服款式和顏色（外套、裙子層次、圖案）、配件和鞋子；背面要畫出後腦的頭髮和衣服背面。'].join('\n'),
+ sheet:['參考這張照片裡的人物，畫一張 Minecraft Java 版的玩家皮膚貼圖（skin texture 展開圖），不是角色插圖。',
+  '版面必須完全照官方 64×64 標準 UV 排列（經典 Steve 4 格寬手臂）：左上是頭（第一列頭頂、下巴，第二列右側、臉、左側、後腦），頭的右邊是帽子外層；中間一排是右腳、身體、右手；左下是左腳、左手。',
+  '每一格都是清楚的正方形像素色塊，沒有漸層、沒有文字、沒有格線、沒有陰影，沒用到的地方是純白背景。輸出正方形圖片。',
+  '保留人物的髮型、髮色、瀏海、膚色、眼睛顏色、衣服款式和顏色（外套、裙子層次、圖案）、配件和鞋子；後腦、背面也要畫。'].join('\n')
+};
+const GEN_NAMES={gemini:'Gemini',chatgpt:'ChatGPT',genspark:'Genspark',vidogrid:'VidoGrid'};
+const setPrompt=()=>{$('#aiPrompt').value=GEN_PROMPTS[$('#genKind').value]};
+try{const t=localStorage.getItem('mcskin.target');if(t&&GEN_NAMES[t])$('#genTarget').value=t;const k=localStorage.getItem('mcskin.kind');if(k&&GEN_PROMPTS[k])$('#genKind').value=k}catch(e){}
+const refreshGenLabel=()=>{$('#oneclick').textContent=`✨ 一鍵生圖（${GEN_NAMES[$('#genTarget').value]}）`};
+setPrompt();refreshGenLabel();
+$('#genKind').addEventListener('change',()=>{setPrompt();try{localStorage.setItem('mcskin.kind',$('#genKind').value)}catch(e){}});
+$('#genTarget').addEventListener('change',()=>{refreshGenLabel();try{localStorage.setItem('mcskin.target',$('#genTarget').value)}catch(e){}});
+const hasBridge=()=>!!document.documentElement.dataset.sbhelperBridge;
+const bridgeSupports=t=>(document.documentElement.dataset.sbhelperTargets||'gemini').split(',').includes(t);
+const refreshBridge=()=>{$('#install').hidden=hasBridge()};
+document.addEventListener('sbhelper-bridge-ready',refreshBridge);setTimeout(refreshBridge,1200);
+function photoForAI(){
+ if(!st.img)return null;
+ const s=Math.min(1,1024/Math.max(st.img.width,st.img.height)),c=document.createElement('canvas');
+ c.width=Math.round(st.img.width*s);c.height=Math.round(st.img.height*s);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(st.img,0,0,c.width,c.height);
+ try{return c.toDataURL('image/jpeg',0.92)}catch(e){return null}
+}
+$('#oneclick').addEventListener('click',()=>{
+ const target=$('#genTarget').value;
+ if(!st.img){toast('先在上面放一張人物照片');return}
+ if(!hasBridge()){refreshBridge();toast('沒有偵測到自動生圖腳本，請看下方說明');return}
+ if(!bridgeSupports(target)){toast(`目前的腳本不支援 ${GEN_NAMES[target]}，請更新腳本`);return}
+ const image=photoForAI();if(!image){toast('這張圖不能轉成上傳檔，請改用本機圖片');return}
+ let acked=false;const onAck=()=>{acked=true};
+ document.addEventListener('sbhelper-generate-ack',onAck,{once:true});
+ document.dispatchEvent(new CustomEvent('sbhelper-generate',{detail:JSON.stringify({image,prompt:$('#aiPrompt').value,target,ratio:'1:1'})}));
+ setTimeout(()=>{document.removeEventListener('sbhelper-generate-ack',onAck);
+  toast(acked?`已交給 ${GEN_NAMES[target]}，請看新開的分頁；生成後複製圖片回來按 Ctrl+V`:'自動腳本沒有回應，請重新整理這頁再試')},600);
+});
+$('#preset').addEventListener('change',e=>{const [h,t,s]=PRESETS[e.target.value];$('#sHead').value=h;$('#sTorso').value=t;$('#sShoe').value=s;showVals();analyze(false)});
+$('#showMask').addEventListener('change',drawSrc);
+$('#useAI').addEventListener('change',()=>{if(st.data)runPipeline()});
+$('#reanalyze').addEventListener('click',()=>{if(!st.data)return toast('先放一張圖片');analyze(true);toast('重新抓好了')});
+$('#reseed').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);render()});
+['oSlim','oMode','oHair','oFringe','oEye','oShirt','oSleeve','oPants','oHairLayer','oMouth','oBlush','oBrow'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+ if(id==='oMode'&&$('#oMode').value==='project'&&!st.data)toast('圖片投影要先放圖片，現在先用像素畫風');render()}));
+
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
