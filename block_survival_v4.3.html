@@ -97,6 +97,7 @@ h2{font-size:26px;font-weight:900;margin-bottom:10px;text-align:center}
 .rec .need .no{color:#ff7b6b}
 .rec .need span{position:relative;cursor:help;padding:3px;outline:none}.rec .need span:hover::after,.rec .need span:focus::after{content:attr(data-n);position:absolute;right:0;bottom:100%;white-space:nowrap;background:#10121a;color:#fff;border:2px solid #f6d860;border-radius:6px;padding:3px 8px;font-size:13px;z-index:5;pointer-events:none}
 .rec button{min-width:64px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:0 0 8px;flex-wrap:wrap}.tabs button{font:inherit;font-weight:900;font-size:14px;color:#cdd;background:#151925;border:2px solid #3a3d47;border-radius:7px;padding:5px 16px;cursor:pointer}.tabs button.on{color:#1a1408;background:#f6d860;border-color:#f6d860}.tabs button small{font-size:11px;opacity:.7;margin-left:4px}
 .rec button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
 .inv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 12px}
 .inv span{display:flex;align-items:center;gap:3px;font-weight:900;font-size:13px;background:rgba(0,0,0,.35);padding:3px 6px;border-radius:4px}
@@ -174,9 +175,9 @@ h2{font-size:26px;font-weight:900;margin-bottom:10px;text-align:center}
 <div class="bagttl">露米雅的魔法</div><div id="mageList"></div><div id="mageInfo"></div><div class="row"><button class="btn sm" id="bLook">👗 換外觀</button> <button class="btn sm alt" id="bMageClose">再見 (Esc)</button></div></div><div id="look" class="lookbox"><div class="box panel"><div class="bagttl">👗 露米雅的外觀（只會改變你這台裝置上看到的樣子）</div><div id="lookList"></div><div id="lookSize" class="row"></div><div class="row"><label class="btn sm org" for="lookFile">📂 載入自己的皮膚（PNG）</label><input type="file" id="lookFile" accept="image/png" style="display:none"> <button class="btn sm alt" id="bLookClose">完成</button></div><div class="lknote">皮膚格式：Minecraft 標準皮膚 PNG，64×64 或 128×128（手臂 4 像素寬），也可以用舊版 64×32。</div></div></div></div>
 <div id="bag" class="ovl"><div class="box panel bagbox"><h2>🎒 角色與背包</h2>
 <div class="bagtop"><div class="bagchar"><canvas id="bagCv" width="96" height="160"></canvas></div><div class="bageq" id="bagEq"></div><div class="bagstat" id="bagStat"></div></div>
-<div class="bagttl">道具欄（點一下看說明）</div><div class="baggrid" id="bagGrid"></div><div id="bagInfo"></div>
+<div class="bagttl">道具欄（點一下看說明）</div><div class="tabs" id="bagTabs"></div><div class="baggrid" id="bagGrid"></div><div id="bagInfo"></div>
 <div class="row"><button class="btn sm alt" id="bBagClose">關閉 (E)</button></div></div></div>
-<div id="craft" class="ovl"><div class="box panel"><h2>⚒ 合成台</h2><div class="inv" id="cInv"></div><div id="cList"></div><div class="row"><button class="btn sm alt" id="bCraftClose">關閉 (C)</button></div></div></div>
+<div id="craft" class="ovl"><div class="box panel"><h2>⚒ 合成台</h2><div class="inv" id="cInv"></div><div class="tabs" id="cTabs"></div><div id="cList"></div><div class="row"><button class="btn sm alt" id="bCraftClose">關閉 (C)</button></div></div></div>
 <div id="netPanel" class="ovl" style="z-index:29;background:rgba(5,7,12,.72)"><div class="box panel" style="padding:18px 22px;width:min(520px,94vw);text-align:center"><h2 style="margin:0 0 6px">🌐 連線模式</h2>
 <div style="font-size:14px;line-height:1.7;font-weight:700;margin-bottom:10px;color:#ddd">最多 4 人在同一個世界合作打怪。房主開房間，朋友輸入房間碼加入。<br>世界和每個人的背包都存在房主的紀錄裡（朋友用同樣的名字加入就能接著玩）；大家一起穿越時空門、一起上床睡覺。</div>
 <div class="nrow"><label>你的名字</label><input id="netName" maxlength="8" placeholder="最多 8 個字"></div>
@@ -632,7 +633,7 @@ function buildPortals(id){portals=[];
 let curWorld='main',worldsData={};
 const SEAS_ID={spring:101,summer:202,autumn:303,winter:404,pirate:505};
 function worldSeed(id){return id==='main'?curSeed:(curSeed+SEAS_ID[id]*7919)%1000000007;}
-function loadWorld(id){curWorld=id;applyTheme(id);genWorld(worldSeed(id),id);buildPortals(id);buildExtras(id);const gm=meta;
+function loadWorld(id){curWorld=id;applyTheme(id);genWorld(worldSeed(id),id);buildPortals(id);buildExtras(id);if(id==='pyramid'){PYR_BASE=world.slice();PYR_BASE_META=new Map(meta);}const gm=meta;
  const wd=worldsData[id]||(worldsData[id]={edits:new Map(),meta:new Map()});edits=wd.edits;meta=wd.meta;for(const[k,v]of gm)if(!meta.has(k)&&!edits.has(k))meta.set(k,v);for(const[i,b]of edits)world[i]=b;if(id==='pirate')pirateEnter();if(id==='pyramid')pyramidEnter();placeMage();placeNpcs();
  torches=[];lavaCells=[];nests=[];for(let i=0;i<world.length;i++){const b=world[i];if(b===B.TORCH||b===B.LAVA||b===B.NEST||b===B.NEST_HOME){const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/(W*D));(b===B.TORCH?torches:b===B.LAVA?lavaCells:nests).push({x,y,z});}}
  for(const c of chunks)buildChunk(c);}
@@ -1088,7 +1089,8 @@ function trySpawn(cx,cz,minR,maxR,promoMode){for(let k=0;k<(promoMode?30:10);k++
  if(x<2||z<2||x>=W-2||z>=D-2)continue;const y=topY(x,z);const b=getB(x,y,z);if(b===B.WATER||BI[b].leaf||!isSolid(b)||y<SEA)continue;if(getB(x,y+1,z)!==B.AIR||getB(x,y+2,z)!==B.AIR)continue;
  if(!promoMode&&torches.some(t=>Math.abs(t.x-x)+Math.abs(t.z-z)<5))continue;
  const r2=Math.random(),ty=r2<.45?'zombie':r2<.75?'skel':'boom';return spawnMob(ty,x+.5,y+1,z+.5);}return null;}
-function hurtMob(m,dmg,kx,kz,kb){if(m.dead)return;
+function hurtMob(m,dmg,kx,kz,kb,src){if(m.dead)return;
+ if(m.type==='bull'&&(src==='gun'||src==='gren')){addNum(m.x,m.y+m.h+.3,m.z,'無效','#b8c0ca');sfx('bullBlock',[m.x,m.y+1,m.z]);return;}
  if(isClient()){m.flash=.12;addNum(m.x,m.y+m.h+.3,m.z,'-'+Math.round(dmg),dmg>=10?'#ffcf4a':'#ffffff',dmg>=10);sfx(m.type==='zombie'?'zHurt':m.type==='skel'||m.type==='pskel'||m.type==='sdog'?'rattle':m.type==='bee'?'beeHurt':m.type==='boss'?'bossHit':MOB[m.type].pyr?'pyrHurt':'bHurt',[m.x,m.y+.5,m.z]);
   burst(m.x,m.y+m.h*.6,m.z,m.type==='skel'?T.BONE:m.type==='boom'?T.B_BODY:m.type==='bee'?T.BEE_ABD:T.Z_SKIN,6,4,{size:.07,life:.5});netSend({t:'hit',id:m.id,dmg:r2(dmg),kx:r2(kx||0),kz:r2(kz||0),kb});return;}
  m.lastBy=NET.curHitter||'me';m.hurtAt=gameTime;m.hp-=dmg;if(m.type==='boss')bossSupply(m);m.flash=.12;const kk=m.type==='boss'?.12:1;m.vx+=kx*(kb??5)*kk;m.vz+=kz*(kb??5)*kk;if(m.type!=='boss')m.vy=Math.max(m.vy,3.5);
@@ -1155,13 +1157,13 @@ function igniteBomb(x,y,z,t){if(getB(x,y,z)!==B.BOMB||litBombs.some(b=>b.x===x&&
 function updateBombs(dt){for(let i=litBombs.length-1;i>=0;i--){const b=litBombs[i];b.t-=dt;if(getB(b.x,b.y,b.z)!==B.BOMB){if(b.snd)b.snd.stop();litBombs.splice(i,1);continue;}
  if(Math.random()<dt*30)burst(b.x+.5,b.y+1.05,b.z+.5,Math.random()<.5?T.TRACER:T.FIRE,1,2.5,{em:true,size:.04,life:.4,g:4,lift:2,spread:.1});
  if(b.t<=0){litBombs.splice(i,1);if(b.snd)b.snd.stop();setB(b.x,b.y,b.z,B.AIR,true);explode(b.x+.5,b.y+.5,b.z+.5,4.6,26,true,true);shake(.8,.7);sfx('bigBoom',[b.x+.5,b.y+.5,b.z+.5]);}}}
-function explode(x,y,z,r,dmg,byPlayer,noSelf){
+function explode(x,y,z,r,dmg,byPlayer,noSelf,src){
  for(let ix=Math.floor(x-r);ix<=x+r;ix++)for(let iy=Math.floor(y-r);iy<=y+r;iy++)for(let iz=Math.floor(z-r);iz<=z+r;iz++){
   const d2=(ix+.5-x)**2+(iy+.5-y)**2+(iz+.5-z)**2;if(d2>r*r*(.75+Math.random()*.35))continue;const b=getB(ix,iy,iz);if(b===B.AIR||isLiquid(b)||b===B.BEDROCK||b===B.HARD||b===B.PFRAME||BI[b].portal)continue;if(b===B.BOMB){igniteBomb(ix,iy,iz,.3+Math.random()*.35);continue;}
   if(ix<0||iz<0||ix>=W||iz>=D||iy<=0||iy>=H||state==='title')continue;if(isDoor(b))continue;setB(ix,iy,iz,B.AIR);if(Math.random()<.3)burst(ix+.5,iy+.5,iz+.5,BI[b].s,2,9,{size:.085,life:1.2,lift:3});}
  burst(x,y,z,T.FIRE,36,13,{em:true,size:.22,life:.55,g:-2,lift:2});burst(x,y,z,T.SMOKE,26,6,{size:.32,life:1.6,g:-3,lift:2,spread:2});burst(x,y,z,T.TRACER,20,22,{em:true,size:.06,life:.5,g:10});
  dlight(x,y,z,14,3.5,.5);shake(.55,.55);hitStop=Math.max(hitStop,.06);sfx('boom',[x,y,z]);
- for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-x,m.y+m.h/2-y,m.z-z);if(d<r*1.8){const k=1-d/(r*1.8);const nx=(m.x-x)/(d||1),nz=(m.z-z)/(d||1);hurtMob(m,(dmg*k+2)*(byPlayer&&state==='play'?ATK():1),nx,nz,10*k);}}
+ for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-x,m.y+m.h/2-y,m.z-z);if(d<r*1.8){const k=1-d/(r*1.8);const nx=(m.x-x)/(d||1),nz=(m.z-z)/(d||1);hurtMob(m,(dmg*k+2)*(byPlayer&&state==='play'?ATK():1),nx,nz,10*k,src);}}
  if(state==='play'&&!noSelf&&!noBlast()){const d=Math.hypot(P.x-x,P.y+.9-y,P.z-z);if(d<r*1.8){const k=1-d/(r*1.8);hurtPlayer((dmg*k+1)*(byPlayer?.5:1),x,z,12*k);}}
  if(isHost()&&!byPlayer)for(const q of NET.rp.values()){if(q.dead)continue;const d=Math.hypot(q.x-x,q.y+.9-y,q.z-z);if(d<r*1.8){const k=1-d/(r*1.8);hurtRef(q,dmg*k+1,x,z,12*k,'blast');}}
  if(NET.on&&state!=='title')netSend({t:'boom',x:r2(x),y:r2(y),z:r2(z),big:r>4?1:0});}
@@ -1191,8 +1193,8 @@ let pirateT=3,captT=40,ambT=4,gullT=6;
 function pirateEnter(){pirateT=2;if(!mobs.some(m=>m.type==='boss'))captT=25+Math.random()*30;}
 function pirateStep(dt){const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length)return;
  ambT-=dt;if(ambT<=0){ambT=5+Math.random()*7;sfx('creak');}gullT-=dt;if(gullT<=0){gullT=9+Math.random()*12;if(daylight()>.4)sfx('gull');}
- pirateT-=dt;const night=sunY()<-.02,cap=(night?9:6)+(pl.length-1)*3;
- if(pirateT<=0){pirateT=4+Math.random()*3;const n=mobs.filter(m=>!m.dead&&(m.type==='pskel'||m.type==='sdog')).length;
+ pirateT-=dt;const night=sunY()<-.02,cap=night?MOB_CAP:12;
+ if(pirateT<=0){pirateT=1.5+Math.random();const n=mobs.filter(m=>!m.dead&&(m.type==='pskel'||m.type==='sdog')).length;
   if(n<cap&&PIRATE_SPOTS.length)for(let k=0;k<20;k++){const c=PIRATE_SPOTS[Math.random()*PIRATE_SPOTS.length|0];if(pl.some(q=>Math.hypot(q.x-c.x,q.z-c.z)<9))continue;if(isSolid(getB(c.x,c.y,c.z))||isSolid(getB(c.x,c.y+1,c.z))||!isSolid(getB(c.x,c.y-1,c.z)))continue;
    const m=spawnMob(Math.random()<.3?'sdog':'pskel',c.x+.5,c.y,c.z+.5);burst(m.x,m.y+.8,m.z,T.SMOKE,10,2,{size:.2,life:.9,g:-2,spread:.6});break;}}
  if(!mobs.some(m=>m.type==='boss')){captT-=dt;if(captT<=0){captT=150+Math.random()*90;const m=spawnBossAt('pirate',CAPT_SPOT.x,CAPT_SPOT.y,CAPT_SPOT.z);if(NET.on){const D_=BOSS.pirate;netSend({t:'msg',big:'⚠ '+D_.name+' 出現了！',small:'一擊會打掉一半的血！最後一擊的人得到海盜船長帽和虎克船長的勾子'});}}}}
@@ -1221,7 +1223,7 @@ function updateMobs(dt){if(isClient()){netClientMobs(dt);return;}const tgt0=stat
   else if(MOB[m.type].pyr){want=pyrAI(m,dt,dist,dy,sp,tgt);}
   else if(m.type==='boom'){if(dist<2.7&&Math.abs(dy)<2){if(m.fuse===0){m.fuseNode=sfx('fuse',[m.x,m.y,m.z]);}m.fuse+=dt;want=0;}else if(m.fuse>0){if(dist>4.5){m.fuse=Math.max(0,m.fuse-dt*2);if(m.fuse===0&&m.fuseNode){try{m.fuseNode.stop();}catch(e){}m.fuseNode=null;}}else m.fuse+=dt;want=sp*.3;}else want=sp;
    if(m.fuse>=1.5){m.hp=0;m.dead=.01;if(m.fuseNode)m.fuseNode.stop();m.fuseNode=null;explode(m.x,m.y+.6,m.z,3.2,state==='play'?16:12,false);continue;}}
-  if(want!==0||m.type!=='skel'){if(m.slowT>0){m.slowT-=dt;want*=.35;}const tx=dirx*want,tz=dirz*want;m.vx=lerp(m.vx,tx,Math.min(1,dt*(m.onGround?8:2)));m.vz=lerp(m.vz,tz,Math.min(1,dt*(m.onGround?8:2)));}}
+  if(want!==0||m.type!=='skel'&&m.type!=='bull'){if(m.slowT>0){m.slowT-=dt;want*=.35;}const tx=dirx*want,tz=dirz*want;m.vx=lerp(m.vx,tx,Math.min(1,dt*(m.onGround?8:2)));m.vz=lerp(m.vz,tz,Math.min(1,dt*(m.onGround?8:2)));}}
   if(m.leaping){bossLeapStep(m,dt);if(m.atk)m.atk=Math.max(0,m.atk-dt);continue;}
   const mb=getB(Math.floor(m.x),Math.floor(m.y+.3),Math.floor(m.z));const inW=isLiquid(mb);
   if(m.type==='zombie'&&(mb===B.WATER||getB(Math.floor(m.x),Math.floor(m.y+1.2),Math.floor(m.z))===B.WATER)){
@@ -1245,7 +1247,7 @@ function updateMobs(dt){if(isClient()){netClientMobs(dt);return;}const tgt0=stat
  }}
 function lerpAng(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t;}
 function los(m,t){const o=[m.x,m.y+m.h-.2,m.z],e=[t.x,t.y+1.5,t.z],d=[e[0]-o[0],e[1]-o[1],e[2]-o[2]],L=Math.hypot(...d);const h=raycast(o,d.map(v=>v/L),L,false);return!h||h.d>=L-.5;}
-function attack(m,dmg){if(NET.on){hurtRef(m.tgRef,dmg,m.x,m.z,6);return;}if(state==='play'){const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1;hurtPlayer(dmg,m.x,m.z,6);}}
+function attack(m,dmg,fx){if(NET.on){hurtRef(m.tgRef,dmg,m.x,m.z,6,fx);return;}if(state==='play'){const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1;hurtPlayer(dmg,m.x,m.z,6,fx==='gore');}}
 function skelShoot(m,t){const o=[m.x+Math.sin(m.yaw)*.4,m.y+1.45,m.z+Math.cos(m.yaw)*.4],e=[t.x,t.y+1.3,t.z];const dx=e[0]-o[0],dy=e[1]-o[1],dz=e[2]-o[2],L=Math.hypot(dx,dz);const sp=22,ft=L/sp;
 const hx=dx/L*sp,hz=dz/L*sp,hy=dy/ft+.5*20*ft;
  projs.push({type:'arrow',x:o[0],y:o[1],z:o[2],vx:hx+(Math.random()-.5)*1.2,vy:hy+(Math.random()-.5)*.8,vz:hz+(Math.random()-.5)*1.2,owner:'mob',dmg:3,life:6,stuck:false});sfx('skShoot',o);m.atk=.25;}
@@ -1255,7 +1257,7 @@ function eye(){return[P.x,P.y+1.62,P.z];}
 function useStealth(){if(state!=='play')return;if(!flags.stealth){tip('還沒有隱身能力：打倒冬之島的大魔王才能得到');return;}if(sunY()>=-.02){tip('隱身只能在晚上使用');return;}
  if(P.stealthT>0)return;if(stealthUses<=0){tip('今晚的 5 次隱身已經用完了，下一個晚上才會恢復');return;}stealthUses--;P.stealthT=10;sfx('stealthOn');tip(`隱身 10 秒！怪物看不到你（今晚還剩 ${stealthUses} 次）`);}
 function fwd(){const cp=Math.cos(P.pitch);return[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp];}
-function hurtPlayer(dmg,sx,sz,kb){if(P.inv>0||state!=='play'||P.sleepT>0)return;dmg*=eqDef()*(flags.defUp?.65:1)*clsDef();if(P.shieldT>0&&P.shieldHP>0){const a=Math.min(dmg,P.shieldHP);P.shieldHP-=a;dmg-=a;sfx('shieldHit');burst(P.x,P.y+1,P.z,T.ICE,8,3,{em:true,size:.06,life:.4});if(dmg<=0){P.inv=.35;return;}}P.hp-=dmg;P.inv=.55;P.hurtT=0;vigT=.6;shake(.25,.25);sfx('hurt');
+function hurtPlayer(dmg,sx,sz,kb,raw){if(P.inv>0||state!=='play'||P.sleepT>0)return;if(!raw)dmg*=eqDef()*(flags.defUp?.65:1)*clsDef();if(P.shieldT>0&&P.shieldHP>0){const a=Math.min(dmg,P.shieldHP);P.shieldHP-=a;dmg-=a;sfx('shieldHit');burst(P.x,P.y+1,P.z,T.ICE,8,3,{em:true,size:.06,life:.4});if(dmg<=0){P.inv=.35;return;}}P.hp-=dmg;P.inv=.55;P.hurtT=0;vigT=.6;shake(.25,.25);sfx('hurt');
  const dx=P.x-sx,dz=P.z-sz,d=Math.hypot(dx,dz)||1;P.vx+=dx/d*(kb??5);P.vz+=dz/d*(kb??5);P.vy=Math.max(P.vy,4);if(P.hp<=0){P.hp=0;die();}}
 function die(){state='dead';P.poisonT=0;sfx('die');reviveEscorts();if(document.pointerLockElement)document.exitPointerLock();for(const m of mobs)if(m.fuseNode){try{m.fuseNode.stop();}catch(e){}m.fuseNode=null;}
  $('deadTxt').innerHTML=`撐到了第 <b>${dayCount}</b> 天<br>擊倒怪物 <b>${kills}</b> 隻<br><small style="color:#bbb">重生後背包會保留，回到出生點</small>`;$('dead').style.display='flex';}
@@ -1280,7 +1282,7 @@ function portalMotes(dt){for(const p of portals){if(Math.hypot(p.cx-cam.e[0],p.c
 function respawn(){P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;P.vx=P.vy=P.vz=0;P.hp=20;P.inv=2;if(!NET.on)mobs=mobs.filter(m=>m.type==='boss'||Math.hypot(m.x-P.x,m.z-P.z)>24);if(!isClient())for(const m of mobs)if(m.type==='boss'&&Math.hypot(m.x-P.x,m.z-P.z)<16)bossRelocate(m);$('dead').style.display='none';state='play';lockPointer();}
 // 近戰武器：耐久度＝可以打中幾次，用完就消失
 // =================== 裝備 ===================
-const EQUIP={phat:{slot:'head',def:.2,d:'受到的傷害 −20%'},ihelm:{slot:'head',def:.12,d:'受到的傷害 −12%'},carmor:{slot:'body',def:.4,d:'受到的傷害 −40%'},ichest:{slot:'body',def:.22,d:'受到的傷害 −22%'},
+const EQUIP={bhat:{slot:'head',def:.4,d:'受到的傷害 −40%'},bihelm:{slot:'head',def:.5,d:'受到的傷害 −50%'},phat:{slot:'head',def:.2,d:'受到的傷害 −20%'},ihelm:{slot:'head',def:.12,d:'受到的傷害 −12%'},carmor:{slot:'body',def:.4,d:'受到的傷害 −40%'},ichest:{slot:'body',def:.22,d:'受到的傷害 −22%'},
  hamulet:{slot:'acc',d:'每 6 秒自動回 1 點血'},lcoin:{slot:'acc',d:'打倒怪物時，每樣掉落物有 35% 機會變兩倍'}};
 const EQ_SLOTS=[['head','頭'],['body','身體'],['weapon','武器'],['acc','飾品']];let equip={head:'',body:'',acc:''};
 function eqDef(){let k=1;for(const sl of['head','body']){const e=equip[sl];if(e&&inv[e]>0)k*=1-EQUIP[e].def;}return k;}
@@ -1773,7 +1775,8 @@ Object.assign(MOB,{
  mino:{hp:60,sp:2.6,h:2.4,hw:.45,name:'牛頭人',cursed:true,pyr:true},
  scarab:{hp:10,sp:3.4,h:.5,hw:.35,name:'聖甲蟲',cursed:true,pyr:true},
  bfox:{hp:20,sp:5.0,h:.8,hw:.32,name:'黑狐',cursed:true,pyr:true},
- naga:{hp:34,sp:2.4,h:2.0,hw:.35,name:'蛇女',cursed:true,pyr:true}});
+ naga:{hp:34,sp:2.4,h:2.0,hw:.35,name:'蛇女',cursed:true,pyr:true},
+ bull:{hp:50,sp:1.8,h:1.5,hw:.5,name:'公牛',cursed:true,pyr:true}});
 BOSS.mking={name:'法老王',hp:1600,h:3.2,hw:.7,sp:2.7,orb:T.TRI,pname:'王冠或白色繃帶（機率掉落）',pdesc:'',
  loot:()=>{const r=[['gold',3+(Math.random()*3|0)],['essence',2]];if(Math.random()<.15)r.push(['crown',1]);if(Math.random()<.18)r.push(['mwrap',1]);return r;},
  lootMsg:lt=>{const s=[];if(lt.some(([k])=>k==='crown'))s.push('👑 法老王的王冠（攻擊力 +10%、防禦力 +10%）');if(lt.some(([k])=>k==='mwrap'))s.push('🩹 白色繃帶（防禦力 +1%，外觀變成木乃伊）');return s.length?'得到 '+s.join('、'):'這次沒有掉寶物（王冠 15%、白色繃帶 18%），過一陣子法老王還會再出現';}};
@@ -1788,14 +1791,31 @@ function pyrFloor(q){if(curWorld!=='pyramid')return -1;const f=PYR.floors;for(le
 function pyrSpot(i,q){const F_=PYR.floors[i];for(let k=0;k<20;k++){const x=PYR.cx+Math.round((Math.random()*2-1)*(F_.half-1)),z=PYR.cz+Math.round((Math.random()*2-1)*(F_.half-1));
   if(q&&Math.hypot(x-q.x,z-q.z)<7)continue;if(i===0&&z>PYR.cz+13)continue;if(isSolid(getB(x,F_.y0,z))||isSolid(getB(x,F_.y0+1,z))||!isSolid(getB(x,F_.y0-1,z)))continue;return{x:x+.5,y:F_.y0,z:z+.5};}return null;}
 function pyramidEnter(){pyrT=2;if(!mobs.some(m=>m.type==='boss'))kingT=15+Math.random()*25;}
-function pyramidStep(dt){kingConfine();const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length)return;
+const MOB_CAP=20;
+function hostileCount(){return mobs.filter(m=>!m.dead&&m.type!=='bee'&&m.type!=='boss').length;}
+function pyramidStep(dt){kingConfine();bullSpawn(dt);const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length)return;
  pyrT-=dt;if(pyrT<=0){pyrT=1.5+Math.random()*1.5;
-  for(const fl of[0,1]){const cap=7+(pl.length-1)*3;const n=mobs.filter(m=>!m.dead&&MOB[m.type]&&MOB[m.type].pyr&&!m.escort&&pyrFloor(m)===fl).length;if(n>=cap)continue;
+  for(const fl of[0,1]){if(hostileCount()>=MOB_CAP)break;const cap=fl===0?8:9;const n=mobs.filter(m=>!m.dead&&MOB[m.type]&&MOB[m.type].pyr&&m.type!=='bull'&&!m.escort&&pyrFloor(m)===fl).length;if(n>=cap)continue;
    const q=pl[Math.random()*pl.length|0],sp=pyrSpot(fl,q);if(!sp)continue;const r=Math.random();const t=fl===0?(r<.68?'mummy':'mdog'):(r<.25?'mino':r<.62?'scarab':'bfox');const m=spawnMob(t,sp.x,sp.y,sp.z);burst(m.x,m.y+.6,m.z,T.SAND,12,2,{size:.12,life:.9,g:-2,spread:.6});}}
  if(!mobs.some(m=>m.type==='boss')&&pl.some(q=>pyrFloor(q)===2)){kingT-=dt;if(kingT<=0){kingT=150+Math.random()*90;const K=PYR.king;const m=spawnBossAt('mking',K.x,K.y,K.z);
    for(let k=0;k<10;k++){const a=k/10*6.283,r=3+Math.random()*2.5;const x=K.x+Math.cos(a)*r,z=K.z+Math.sin(a)*r;const e=spawnMob(k%2?'naga':'mummy',x,K.y,z);e.escort=true;burst(e.x,e.y+.8,e.z,T.SAND,10,2,{size:.12,life:.8,g:-2});}
    sfx('kingRise',[K.x,K.y+2,K.z]);shake(.5,1);if(NET.on){const D_=BOSS.mking;netSend({t:'msg',big:'⚠ '+D_.name+' 出現了！',small:'帶著 5 隻木乃伊和 5 隻蛇女！最後一擊的人有機會得到王冠或白色繃帶'});}}}}
+// 公牛：只有白天出現在一樓。先刨地噴氣，再朝鎖定的方向直線衝撞，撞到扣一顆心（固定 2 點，護甲不能減）
+let bullT=3;
+function bullSpawn(dt){if(sunY()<-.02){for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(m.type==='bull'&&!m.dead){burst(m.x,m.y+.7,m.z,T.SAND,16,2,{size:.13,life:.9,g:-1});mobs.splice(i,1);}}bullT=2;return;}
+ bullT-=dt;if(bullT>0)return;bullT=5+Math.random()*4;const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length||hostileCount()>=MOB_CAP)return;
+ if(mobs.filter(m=>!m.dead&&m.type==='bull').length>=3+(pl.length-1))return;const sp=pyrSpot(0,pl[Math.random()*pl.length|0]);if(!sp)return;
+ const m=spawnMob('bull',sp.x,sp.y,sp.z);burst(m.x,m.y+.6,m.z,T.SAND,16,2,{size:.13,life:.9,g:-2,spread:.7});}
+function bullAI(m,dt,dist,dy){const go=(vx,vz)=>{m.vx=vx;m.vz=vz;};
+ if(m.rush>0){m.rush-=dt;m.yaw=m.ry;go(Math.sin(m.ry)*11,Math.cos(m.ry)*11);if(Math.random()<dt*25)burst(m.x,m.y+.1,m.z,T.SAND,2,2,{size:.1,life:.5,g:-1});
+  if(!m.gored&&dist<1.5&&Math.abs(dy)<1.7){m.gored=true;m.atk=.4;sfx('bullHit',[m.x,m.y+1,m.z]);attack(m,2,'gore');shake(.25,.25);}
+  if(m.rush<=0||(m.hitWall&&m.rush<1)){m.rush=0;m.rest=1.8;}return;}
+ if(m.wind>0){m.wind-=dt;m.yaw=m.ry;go(0,0);if(Math.random()<dt*14)burst(m.x,m.y+.1,m.z,T.SAND,2,1.5,{size:.09,life:.5,g:-1});if(m.wind<=0){m.rush=1.2;m.gored=false;}return;}
+ if(m.rest>0){m.rest-=dt;go(0,0);return;}
+ if(dist<10&&Math.abs(dy)<1.7&&m.onGround){m.wind=.8;m.ry=m.yaw;go(0,0);sfx('bullSnort',[m.x,m.y+1.2,m.z]);return;}
+ const v=MOB.bull.sp;go(Math.sin(m.yaw)*v,Math.cos(m.yaw)*v);}
 function pyrAI(m,dt,dist,dy,sp,tgt){const t=m.type;m.cd-=dt;
+ if(t==='bull'){bullAI(m,dt,dist,dy);return 0;}
  if(t==='mummy'){if(dist<1.35&&Math.abs(dy)<1.6){if(m.cd<=0){m.cd=1.1;m.atk=.35;sfx('mumHit',[m.x,m.y+1.3,m.z]);attack(m,4);}return 0;}m.gr=(m.gr||3)-dt;if(m.gr<=0){m.gr=4+Math.random()*4;sfx('mumGroan',[m.x,m.y+1.5,m.z]);}return sp;}
  if(t==='mdog'){m.bk=(m.bk||2)-dt;if(m.bk<=0){m.bk=3+Math.random()*4;sfx('jackal',[m.x,m.y+.6,m.z]);}if(dist<1.25&&Math.abs(dy)<1.3){if(m.cd<=0){m.cd=.8;m.atk=.3;sfx('dogBite',[m.x,m.y+.5,m.z]);attack(m,2.5);}return 0;}if(dist<4.5&&m.onGround&&Math.random()<dt*1.2)m.vy=7;return sp;}
  if(t==='mino'){m.chg=(m.chg||2)-dt;if(m.chT>0){m.chT-=dt;if(dist<1.7&&Math.abs(dy)<2){m.chT=0;m.atk=.4;sfx('minoHit',[m.x,m.y+1.5,m.z]);attack(m,7);}return sp*2.6;}
@@ -1809,6 +1829,7 @@ function pyrAI(m,dt,dist,dy,sp,tgt){const t=m.type;m.cd-=dt;
 function nagaShoot(m,tg){const o=[m.x+Math.sin(m.yaw)*.4,m.y+1.6,m.z+Math.cos(m.yaw)*.4],t=[tg.x,tg.y+1.2,tg.z],L=Math.hypot(t[0]-o[0],t[1]-o[1],t[2]-o[2])||1,sp=12;
  projs.push({type:'orb',kind:'naga',tgRef:tg,ghost:false,x:o[0],y:o[1],z:o[2],vx:(t[0]-o[0])/L*sp,vy:(t[1]-o[1])/L*sp,vz:(t[2]-o[2])/L*sp,life:2.5,spin:0});sfx('hiss',o);m.atk=.3;}
 function pyrDrops(m,drops){const t=m.type,r=Math.random;
+ if(t==='bull')drops.push(['bullhorn',1]);
  if(t==='mummy'){if(r()<.18)drops.push(['gold',1]);if(r()<.15)drops.push(['apple',1]);}
  if(t==='mdog'){if(r()<.2)drops.push(['bone',1]);}
  if(t==='mino'){if(r()<.2)drops.push(['iron',2]);if(r()<.12)drops.push(['gold',1]);if(r()<.15)drops.push(['essence',1]);}
@@ -1819,7 +1840,12 @@ function pyrDrops(m,drops){const t=m.type,r=Math.random;
 function pyrModel(E,m){const R0=M3.ry(m.yaw);const fl=m.flash>0;let tilt=null;if(m.dead)tilt=M3.rz((1-m.dead/.45)*1.5);const sw=Math.sin(m.walk)*.7*clamp(Math.hypot(m.vx,m.vz)/2,0,1);
  const part=(pv,off,hh,tiles,ang,emis)=>{let R=R0;if(tilt)R=M3.mul(R0,tilt);const Rp=ang?M3.mul(R,M3.rx(ang)):R;const pw=M3.ap(R,pv),ow=M3.ap(Rp,off);boxInto(E,Rp,[m.x+pw[0]+ow[0],m.y+pw[1]+ow[1],m.z+pw[2]+ow[2]],hh[0],hh[1],hh[2],fl?T.WHITE:tiles,1,fl||emis);};
  const eyes=(pv,y,z,dx,tile)=>{if(!fl)[-1,1].forEach(k=>part(pv,[k*dx,y,z],[.03,.022,.01],tile,0,true));};const t=m.type,a=m.atk?-.7:0;
- if(t==='mummy'){part([-.12,.75,0],[0,-.375,0],[.12,.375,.12],T.BANDAGE,sw);part([.12,.75,0],[0,-.375,0],[.12,.375,.12],T.BANDAGE,-sw);
+ if(t==='bull'){const s2=sw,low=m.wind>0||m.atk?.28:0,paw=m.wind>0?Math.sin(gameTime*18)*.6:0;[[-.27,.42,s2+paw],[.27,.42,-s2],[-.27,-.42,-s2],[.27,-.42,s2]].forEach(([x,z,q])=>{part([x,.62,z],[0,-.3,0],[.11,.3,.12],T.BLACK,q);});
+  part([0,.92,0],[0,0,0],[.42,.36,.64],T.BULL);part([0,1.14,.3],[0,.1,0],[.44,.26,.32],T.BULL);
+  part([0,1.15,.66],[0,-low,.16],[.26,.25,.22],T.BULL);part([0,1.15,.66],[0,-.1-low,.41],[.18,.12,.05],T.SSTONE_S);part([0,1.15,.66],[0,-.2-low,.47],[.08,.06,.02],T.GOLDT);
+  [-1,1].forEach(k=>{part([0,1.15,.66],[k*.38,.18-low,.12],[.14,.06,.06],T.BONE);part([0,1.15,.66],[k*.5,.31-low,.14],[.05,.1,.05],T.BONE);if(!fl)part([0,1.15,.66],[k*.15,.06-low,.385],[.045,.03,.01],T.RED_EYE,0,true);});
+  part([0,1.1,-.64],[0,-.24,-.04],[.04,.26,.04],T.BLACK,.35+Math.sin(gameTime*4+m.id)*.25);part([0,1.1,-.64],[0,-.52,-.04],[.07,.08,.07],T.BLACK,.35+Math.sin(gameTime*4+m.id)*.25);}
+ else if(t==='mummy'){part([-.12,.75,0],[0,-.375,0],[.12,.375,.12],T.BANDAGE,sw);part([.12,.75,0],[0,-.375,0],[.12,.375,.12],T.BANDAGE,-sw);
   part([0,.75,0],[0,.38,0],[.25,.38,.14],T.BANDAGE);part([0,1.52,0],[0,.24,0],[.24,.24,.24],{t:T.BANDAGE,b:T.BANDAGE,s:T.BANDAGE,f:T.MUMFACE});eyes([0,1.52,0],.25,.245,.12,T.TRI);
   part([-.37,1.38,0],[0,0,.32],[.11,.11,.36],T.BANDAGE,-.15+sw*.15+a);part([.37,1.38,0],[0,0,.32],[.11,.11,.36],T.BANDAGE,-.15-sw*.15+a);part([.18,1.1,-.14],[0,-.3,0],[.05,.3,.01],T.BANDAGE,.15+Math.sin(gameTime*3+m.id)*.15);}
  else if(t==='mdog'){const s2=sw*.9,bite=m.atk?.35:0;[[-.17,.3,s2],[.17,.3,-s2],[-.17,-.3,-s2],[.17,-.3,s2]].forEach(([x,z,q])=>part([x,.45,z],[0,-.22,0],[.06,.22,.06],T.BANDAGE,q));
@@ -1966,14 +1992,14 @@ function tryPlace(){const s=curSlot();if(!s.match(/^b\d$/))return;const item=blo
 function meleeSwing(){const k=meleeCur(),M=k?MELEE[k]:{n:'拳頭',dmg:1,cd:.45,reach:2.4,kb:2.5};WP.melCd=M.cd;WP.swing=1;WP.melT=1;sfx('swish',k);
  const e=eye(),f=fwd();const hb=raycast(e,f,M.reach,false);let best=hb?hb.d:M.reach,bm=null;
  for(const m of mobs){if(m.dead)continue;const pad=.25;const t=rayBox(e,f,[m.x-m.hw-pad,m.y,m.z-m.hw-pad],[m.x+m.hw+pad,m.y+m.h,m.z+m.hw+pad]);if(t>=0&&t<best){best=t;bm=m;}}
- if(!bm)return;const L=Math.hypot(f[0],f[2])||1;hurtMob(bm,M.dmg*ATK(),f[0]/L,f[2]/L,M.kb);sfx('melHit',k);hitStop=Math.max(hitStop,.04);
+ if(!bm)return;const L=Math.hypot(f[0],f[2])||1,snap=k==='stick'&&bm.type==='bull';if(snap){dura[k]=1;addNum(bm.x,bm.y+bm.h+.3,bm.z,'樹枝斷了！','#d8a060');}else hurtMob(bm,M.dmg*ATK(),f[0]/L,f[2]/L,M.kb);sfx('melHit',k);hitStop=Math.max(hitStop,.04);
  if(k){dura[k]=duraOf(k)-1;if(dura[k]<=0){inv[k]--;dura[k]=MELEE[k].dur;sfx('toolBreak');burst(e[0]+f[0]*.8,e[1]-.2+f[1]*.8,e[2]+f[2]*.8,k==='knife'?T.METAL_L:T.PLANKS,10,3,{size:.05,life:.6});
    tip(M.n+'壞掉了！'+(inv[k]>0?`還有 ${inv[k]} 把`:(meleeCur()?'換成'+MELEE[meleeCur()].n:'現在是空手，到合成台再做一把')));if(!(inv[k]>0))meleeSel='';}updHotbar();}}
 function fireGun(){const e=eye(),f=fwd();const sp=.012;const d=[f[0]+(Math.random()-.5)*sp,f[1]+(Math.random()-.5)*sp,f[2]+(Math.random()-.5)*sp];const L=Math.hypot(...d);d[0]/=L;d[1]/=L;d[2]/=L;
  WP.recoil=1;WP.flash=.05;P.pitch=Math.min(1.55,P.pitch+.012);sfx('gun');const mz=muzzle();dlight(mz[0],mz[1],mz[2],7,1.4,.06);
  const hb=raycast(e,d,80,false);let best=hb?hb.d:80,bm=null;for(const m of mobs){if(m.dead)continue;const t=rayBox(e,d,[m.x-m.hw-.08,m.y,m.z-m.hw-.08],[m.x+m.hw+.08,m.y+m.h,m.z+m.hw+.08]);if(t>=0&&t<best){best=t;bm=m;}}
  const end=[e[0]+d[0]*best,e[1]+d[1]*best,e[2]+d[2]*best];tracers.push({a:mz,b:end,life:.07});if(NET.on)netSend({t:'fx',k:'tr',a:mz.map(r2),b:end.map(r2)});
- if(bm){const head=end[1]>bm.y+bm.h-.5&&bm.type!=='boom';hurtMob(bm,(head?8:5)*(flags.barrel?1.6:1)*ATK(),d[0],d[2],3);sfx('hitmark');if(head)addNum(end[0],end[1]+.5,end[2],'爆頭！','#ff6a4a');}
+ if(bm){const head=end[1]>bm.y+bm.h-.5&&bm.type!=='boom';hurtMob(bm,(head?8:5)*(flags.barrel?1.6:1)*ATK(),d[0],d[2],3,'gun');if(bm.type!=='bull')sfx('hitmark');if(head&&bm.type!=='bull')addNum(end[0],end[1]+.5,end[2],'爆頭！','#ff6a4a');}
  else if(hb){if(hb.b===B.BOMB)igniteBomb(hb.x,hb.y,hb.z,1.2);burst(end[0]-d[0]*.05,end[1]-d[1]*.05,end[2]-d[2]*.05,BI[hb.b].s,5,4,{size:.05,life:.5});burst(end[0],end[1],end[2],T.TRACER,3,5,{em:true,size:.03,life:.2});}}
 function throwTrident(){if(WP.triOut)return;const e=eye(),f=fwd();WP.triOut=true;WP.swing=1;projs.push({type:'tri',x:e[0]+f[0]*.6,y:e[1]+f[1]*.6-.1,z:e[2]+f[2]*.6,vx:f[0]*34,vy:f[1]*34+1,vz:f[2]*34,owner:'player',state:'fly',t:0,hit:new Set()});sfx('triThrow');}
 function releaseBow(){const c=WP.charge;WP.charging=false;WP.charge=0;$('bowbar').style.display='none';if(c<.12||(inv.arrow<=0&&!(inv.icearrow>0)))return;const iceA=inv.icearrow>0;if(iceA)inv.icearrow--;else inv.arrow--;const e=eye(),f=fwd(),sp=14+32*c;
@@ -2017,7 +2043,7 @@ function updateProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
   let bounced=false;if(sol(nx,p.y,p.z)){p.vx*=-.45;bounced=true;}else p.x=nx;if(sol(p.x,p.y,nz)){p.vz*=-.45;bounced=true;}else p.z=nz;
   if(sol(p.x,ny,p.z)){if(Math.abs(p.vy)>2)bounced=true;p.vy*=-.38;p.vx*=.7;p.vz*=.7;}else p.y=ny;if(bounced&&p.bounce<6){p.bounce++;sfx('tick',[p.x,p.y,p.z]);}
   if(Math.random()<.4)burst(p.x,p.y+.1,p.z,T.SMOKE,1,.3,{size:.05,life:.4,g:-1});
-  if(p.fuse<=0){projs.splice(i,1);if(p.owner!=='ghost')explode(p.x,p.y,p.z,3.4,20,p.owner==='player');}}
+  if(p.fuse<=0){projs.splice(i,1);if(p.owner!=='ghost')explode(p.x,p.y,p.z,3.4,20,p.owner==='player',false,'gren');}}
  }}
 
 // =================== 時間與光線 ===================
@@ -2129,17 +2155,26 @@ const RECIPES=[
  {n:'解毒藥水',need:{stail:1,flowery:1,honey:1},give:{antidote:1},ic:'antidote',d:'解除蠍毒（按 H，平板按「解毒」）。蠍尾要打倒金字塔外的毒蠍才有機會得到'},
  {n:'金蘋果',need:{apple:1,gold:2},give:{gapple:1},ic:T.I_GAPPLE,d:'一次補滿血'},
  {n:'鐵頭盔',need:{iron:4},give:{ihelm:1},ic:'ihelm',d:'頭部裝備：受到的傷害 −12%（按 E 打開背包更換）'},{n:'鐵胸甲',need:{iron:6,coal:2},give:{ichest:1},ic:'ichest',d:'身體裝備：受到的傷害 −22%'},
+ {n:'公牛角海盜帽',need:{bullhorn:10,phat:1},give:{bhat:1},ic:'bhat',d:'頭部裝備：受到的傷害 −40%。公牛角要打倒金字塔一樓的公牛'},{n:'公牛角海盜鐵頭盔',need:{ihelm:1,bhat:1},give:{bihelm:1},ic:'bihelm',d:'頭部裝備：受到的傷害 −50%'},
  {n:'水晶護甲',need:{crystal:3,iron:2},give:{carmor:1},ic:T.I_ARMOR,d:'身體裝備：受到的傷害 −40%'},
  {n:'蜂蜜護身符',need:{honey:3,gold:1},give:{hamulet:1},ic:'hamulet',d:'飾品：每 6 秒自動回 1 點血'},{n:'幸運金幣',need:{gold:4},give:{lcoin:1},ic:'lcoin',d:'飾品：打倒怪物時，掉落物有機會變兩倍'},
  {n:'黃金槍管',need:{gold:3,iron:3},flag:'barrel',ic:T.I_GUN,d:'槍的傷害 +60%'},
  {n:'鐵桶',need:{iron:3},flag:'bucket',ic:T.I_BUCKET,d:'舀水或岩漿（放在第 9 格，再按一次 9 切換）；水碰到岩漿會變成剛石'},
  {n:'激流三叉戟',need:{crystal:2,gold:2},flag:'trident2',ic:T.I_TRI,d:'三叉戟傷害 +50%、飛回更快'}];
 function canCraft(r){if(r.flag&&flags[r.flag])return false;for(const k in r.need)if((inv[k]||0)<r.need[k])return false;return true;}
-function renderCraft(){$('cInv').innerHTML=Object.keys(ITEM).filter(k=>inv[k]>0).map(k=>`<span><img class="px" src="${iconURL(ITEM[k][1])}">${ITEM[k][0]} ${inv[k]}</span>`).join('')||'<span>背包是空的</span>';
- $('cList').innerHTML=RECIPES.map((r,i)=>`<div class="rec"><img class="px" title="${r.n}" src="${iconURL(r.ic)}" style="width:30px;height:30px"><div class="nm">${r.n}${r.d?`<div style="font-size:12px;color:#aab">${r.d}</div>`:''}</div>
+const TABS=[['all','全部'],['use','使用'],['gear','裝備'],['etc','其它']];
+let craftTab='all',bagTab='all';
+const USE_KEYS=['ammo','arrow','grenade','bomb','flint'];
+function tabOf(k){if(k==='bucket')return 'use';if(k==='barrel'||k==='trident2'||EQUIP[k]||MELEE[k])return 'gear';
+ if(USE_KEYS.includes(k)||FOOD[k]||k==='antidote'||k==='mpotion'||ACTIVE_IDS.includes(k)||k==='icearrow'||k==='sunbomb')return 'use';return 'etc';}
+const recTab=r=>tabOf(r.flag||Object.keys(r.give)[0]);
+function drawTabs(id,cur,list,set){$(id).innerHTML=TABS.map(([t,n])=>`<button data-t="${t}" class="${t===cur?'on':''}">${n}<small>${t==='all'?list.length:list.filter(x=>x===t).length}</small></button>`).join('');
+ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx('click');set(b.dataset.t);});}
+function renderCraft(){drawTabs('cTabs',craftTab,RECIPES.map(recTab),t=>{craftTab=t;renderCraft();$('cList').scrollTop=0;});$('cInv').innerHTML=Object.keys(ITEM).filter(k=>inv[k]>0).map(k=>`<span><img class="px" src="${iconURL(ITEM[k][1])}">${ITEM[k][0]} ${inv[k]}</span>`).join('')||'<span>背包是空的</span>';
+ $('cList').innerHTML=RECIPES.map((r,i)=>craftTab!=='all'&&recTab(r)!==craftTab?'':`<div class="rec"><img class="px" title="${r.n}" src="${iconURL(r.ic)}" style="width:30px;height:30px"><div class="nm">${r.n}${r.d?`<div style="font-size:12px;color:#aab">${r.d}</div>`:''}</div>
  <div class="need">${Object.keys(r.need).map(k=>`<span tabindex="0" data-n="${ITEM[k][0]}（有 ${inv[k]||0}／要 ${r.need[k]}）" class="${(inv[k]||0)<r.need[k]?'no':''}"><img class="px" src="${iconURL(ITEM[k][1])}">${r.need[k]}</span>`).join('')}</div>
- <button class="btn sm ${r.flag?'org':''}" data-i="${i}" ${canCraft(r)?'':'disabled'}>${r.flag&&flags[r.flag]?'已擁有':'合成'}</button></div>`).join('');
- $('cList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=RECIPES[+b.dataset.i];if(!canCraft(r))return;for(const k in r.need)inv[k]-=r.need[k];if(r.give)for(const k in r.give){inv[k]=(inv[k]||0)+r.give[k];if(EQUIP[k]&&!equip[EQUIP[k].slot]){equip[EQUIP[k].slot]=k;setTimeout(()=>tip('已經裝備上「'+ITEM[k][0]+'」！按 E（平板按「背包」）可以更換裝備'),300);}}if(r.flag)flags[r.flag]=true;sfx('craft');renderCraft();});}
+ <button class="btn sm ${r.flag?'org':''}" data-i="${i}" ${canCraft(r)?'':'disabled'}>${r.flag&&flags[r.flag]?'已擁有':'合成'}</button></div>`).join('')||'<div style="color:#aab">這一頁沒有可以合成的東西</div>';
+ $('cList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=RECIPES[+b.dataset.i];if(!canCraft(r))return;for(const k in r.need){inv[k]-=r.need[k];if(EQUIP[k]&&equip[EQUIP[k].slot]===k&&!(inv[k]>0))equip[EQUIP[k].slot]='';}if(r.give)for(const k in r.give){inv[k]=(inv[k]||0)+r.give[k];if(EQUIP[k]&&!equip[EQUIP[k].slot]){equip[EQUIP[k].slot]=k;setTimeout(()=>tip('已經裝備上「'+ITEM[k][0]+'」！按 E（平板按「背包」）可以更換裝備'),300);}}if(r.flag)flags[r.flag]=true;sfx('craft');renderCraft();});}
 // =================== 背包／裝備欄 ===================
 let bagOpen=false,bagSel='';
 const FOOD={lifefruit:20,pie:10,apple:4,honey:4,melon:3,pumpkin:4,gapple:20};
@@ -2158,6 +2193,7 @@ function drawBagChar(){const c=$('bagCv'),g=c.getContext('2d');g.clearRect(0,0,9
  else if(h==='ihelm'){r(28,16,40,18,'#9aa2ac');r(28,16,40,4,'#c8d0d8');r(26,30,8,16,'#7a828c');r(62,30,8,16,'#7a828c');r(46,18,4,18,'#c8d0d8');}
  else if(h==='crown'){r(28,12,40,10,'#e8b830');r(28,6,6,8,'#e8b830');r(45,2,6,12,'#e8b830');r(62,6,6,8,'#e8b830');r(32,15,6,5,'#3a6ad8');r(45,15,6,5,'#d83a3a');r(58,15,6,5,'#3a6ad8');r(28,20,40,2,'#b8881a');}
  if(b==='crabarmor'){r(28,58,40,46,'#d8502a');r(14,60,14,16,'#e8702a');r(68,60,14,16,'#e8702a');r(34,66,28,8,'#ffb060');}if(h==='skcrown'){r(28,16,40,8,'#5a9a3a');for(const x of[28,40,52,62])r(x,11,7,9,'#ff9fd0');}else if(h==='pumphelm'){r(26,10,44,30,'#e8861a');r(45,4,6,8,'#4a7a2a');r(34,24,8,6,'#2a1a08');r(54,24,8,6,'#2a1a08');}
+ if(h==='bhat'||h==='bihelm'){if(h==='bihelm'){r(28,16,40,18,'#9aa2ac');r(26,24,8,22,'#7a828c');r(62,24,8,22,'#7a828c');r(46,22,4,14,'#c8d0d8');}r(18,16,60,8,'#1a1a22');r(28,4,40,14,'#22222c');r(26,15,44,3,'#d8b040');r(42,6,12,9,'#f0ece4');r(44,9,3,3,'#1a1a22');r(49,9,3,3,'#1a1a22');for(const[x,t]of[[12,10],[76,78]]){r(x,6,8,12,'#e8dcc0');r(t,0,6,8,'#fffaf0');}}
  const a=eqHas(equip.acc)?equip.acc:'';if(a==='yetiboots'){r(28,136,20,18,'#e8f4ff');r(48,136,20,18,'#d8e8f8');}if(a==='hamulet'){r(42,58,2,10,'#c8a06a');r(52,58,2,10,'#c8a06a');r(43,68,10,10,'#ffb020');r(45,70,6,6,'#ffd060');}else if(a==='lcoin'){r(42,58,2,8,'#c8a06a');r(52,58,2,8,'#c8a06a');r(42,66,12,12,'#d8a020');r(44,68,8,8,'#ffd84a');}
  const w=meleeCur();if(w){const im=new Image();im.onload=()=>{g.imageSmoothingEnabled=false;g.drawImage(im,64,70,32,32);};im.src=iconURL(ITEM[w][1]);}}
 function renderBag(){eqFix();
@@ -2168,8 +2204,9 @@ function renderBag(){eqFix();
  const red=Math.round((1-eqDef()*(flags.defUp?.65:1))*100),mk=meleeCur(),mdmg=mk?MELEE[mk].dmg:1,gdmg=5*(flags.barrel?1.6:1);const bar=v=>`<span class="bar" style="width:${Math.max(4,Math.min(90,v))}px"></span>`;
  const pw=[flags.atkUp&&'⚔ 攻擊提昇',flags.defUp&&'🛡 防禦提昇',flags.blastProof&&'💥 耐炸',flags.stealth&&`👻 隱身（今晚剩 ${stealthUses} 次）`,flags.barrel&&'黃金槍管',flags.trident2&&'激流三叉戟',eqHas('hamulet')&&'🍯 自動回血'].filter(Boolean);
  $('bagStat').innerHTML=`❤ 生命 ${Math.ceil(P.hp)} / 20${bar(P.hp*4.5)}<br>🗡 近戰 ${Math.round(mdmg*ATK()*10)/10}${bar(mdmg*ATK()*6)}<br>🔫 槍 ${Math.round(gdmg*ATK()*10)/10}（爆頭更痛）${bar(gdmg*ATK()*6)}<br>🛡 防禦 減傷 ${red}%${bar(red)}<br>⚔ 擊倒 ${kills} 隻・第 ${dayCount} 天<br><span style="font-size:12px;color:#aab">${pw.length?pw.join('、'):'還沒有特殊能力：打倒四季魔王可以得到'}</span>`;
- const keys=Object.keys(ITEM).filter(k=>inv[k]>0);
- $('bagGrid').innerHTML=keys.map(k=>`<div class="bcell ${k===bagSel?'sel':''} ${eqHas(k)||meleeCur()===k?'eq':''}" data-k="${k}" title="${ITEM[k][0]}"><img class="px" src="${iconURL(ITEM[k][1])}"><b>${inv[k]}</b></div>`).join('')||'<div style="color:#aab">背包是空的</div>';
+ const owned=Object.keys(ITEM).filter(k=>inv[k]>0);drawTabs('bagTabs',bagTab,owned.map(tabOf),t=>{bagTab=t;bagSel='';renderBag();});
+ const keys=owned.filter(k=>bagTab==='all'||tabOf(k)===bagTab);
+ $('bagGrid').innerHTML=keys.map(k=>`<div class="bcell ${k===bagSel?'sel':''} ${eqHas(k)||meleeCur()===k?'eq':''}" data-k="${k}" title="${ITEM[k][0]}"><img class="px" src="${iconURL(ITEM[k][1])}"><b>${inv[k]}</b></div>`).join('')||`<div style="color:#aab">${owned.length?'這一頁沒有道具':'背包是空的'}</div>`;
  $('bagGrid').querySelectorAll('.bcell').forEach(el=>el.onclick=()=>{bagSel=el.dataset.k;sfx('click');renderBag();});
  const k=bagSel&&inv[bagSel]>0?bagSel:'';const info=$('bagInfo');if(!k){info.innerHTML='<span style="color:#aab">點道具看說明；裝備類可以穿上或脫下，食物可以直接吃。</span>';drawBagChar();return;}
  const kind=itemKind(k);let desc='',btn='';
@@ -2359,7 +2396,7 @@ function mobModel(E,m){if(m.type==='scorp'){scorpModel(E,m);return;}if(MOB[m.typ
 function heroModel(E,h){const HS=String(h.hat||''),WR=HS.includes('|w');if(h.hat)h=Object.assign({},h,{hat:HS.split('|')[0]||0});const R0=h.lie?M3.mul(M3.ry(h.yaw),M3.rx(-1.5708)):M3.ry(h.yaw);const L=1;const a=h.anim;
  const part=(pv,off,hh,tiles,ang,emis,Rx)=>{let Rp=ang?M3.mul(R0,M3.rx(ang)):R0;if(Rx)Rp=M3.mul(Rp,Rx);const pw=M3.ap(R0,pv),ow=M3.ap(Rp,off);boxInto(E,Rp,[h.x+pw[0]+ow[0],h.y+pw[1]+ow[1],h.z+pw[2]+ow[2]],hh[0],hh[1],hh[2],tiles,L,emis);};
  part([-.12,.75,0],[0,-.375,0],[.12,.375,.12],(WR?T.BANDAGE:T.JEANS));part([.12,.75,0],[0,-.375,0],[.12,.375,.12],(WR?T.BANDAGE:T.JEANS));part([0,.75,0],[0,.375,0],[.25,.375,.13],WR?T.BANDAGE:T.SLEEVE);
- part([0,1.5,0],[0,.25,0],[.25,.25,.25],(WR?{t:T.BANDAGE,b:T.BANDAGE,s:T.BANDAGE,f:T.MUMFACE}:{t:T.HAIR,b:T.SKIN,s:T.HAIR,f:T.P_FACE}));if(h.hat==='ihelm'){part([0,1.5,0],[0,.32,0],[.28,.22,.28],{t:T.METAL_L,b:T.METAL_L,s:T.METAL_L,f:T.METAL_L});part([0,1.5,0],[0,.27,.27],[.04,.12,.02],T.METAL_D);}else if(h.hat==='crown'){part([0,1.5,0],[0,.55,0],[.27,.06,.27],T.GOLDT);[-1,0,1].forEach(k=>part([0,1.5,0],[k*.18,.66,.25],[.04,.07,.02],T.GOLDT));part([0,1.5,0],[0,.55,.27],[.05,.04,.01],T.RED_EYE,0,true);}else if(h.hat){part([0,1.5,0],[0,.53,0],[.36,.05,.36],T.BLACK);part([0,1.5,0],[0,.64,0],[.22,.1,.22],T.BLACK);part([0,1.5,0],[0,.53,.33],[.25,.06,.04],T.GOLDT);}part([-.37,1.38,0],[0,0,.3],[.12,.12,.34],(WR?T.BANDAGE:{t:T.SLEEVE,s:T.SLEEVE,f:T.SKIN}),-.08+a*.25);part([.37,1.38,0],[0,0,.3],[.12,.12,.34],(WR?T.BANDAGE:{t:T.SLEEVE,s:T.SLEEVE,f:T.SKIN}),-.08+a*.25);
+ part([0,1.5,0],[0,.25,0],[.25,.25,.25],(WR?{t:T.BANDAGE,b:T.BANDAGE,s:T.BANDAGE,f:T.MUMFACE}:{t:T.HAIR,b:T.SKIN,s:T.HAIR,f:T.P_FACE}));if(h.hat==='ihelm'){part([0,1.5,0],[0,.32,0],[.28,.22,.28],{t:T.METAL_L,b:T.METAL_L,s:T.METAL_L,f:T.METAL_L});part([0,1.5,0],[0,.27,.27],[.04,.12,.02],T.METAL_D);}else if(h.hat==='crown'){part([0,1.5,0],[0,.55,0],[.27,.06,.27],T.GOLDT);[-1,0,1].forEach(k=>part([0,1.5,0],[k*.18,.66,.25],[.04,.07,.02],T.GOLDT));part([0,1.5,0],[0,.55,.27],[.05,.04,.01],T.RED_EYE,0,true);}else if(h.hat){if(h.hat==='bhat'||h.hat==='bihelm'){[-1,1].forEach(k=>{part([0,1.5,0],[k*.43,.6,0],[.1,.05,.05],T.BONE);part([0,1.5,0],[k*.5,.71,0],[.04,.08,.04],T.BONE);});if(h.hat==='bihelm'){[-1,1].forEach(k=>part([0,1.5,0],[k*.275,.28,0],[.03,.22,.27],T.METAL_L));part([0,1.5,0],[0,.28,-.275],[.27,.22,.03],T.METAL_L);}}part([0,1.5,0],[0,.53,0],[.36,.05,.36],T.BLACK);part([0,1.5,0],[0,.64,0],[.22,.1,.22],T.BLACK);part([0,1.5,0],[0,.53,.33],[.25,.06,.04],T.GOLDT);}part([-.37,1.38,0],[0,0,.3],[.12,.12,.34],(WR?T.BANDAGE:{t:T.SLEEVE,s:T.SLEEVE,f:T.SKIN}),-.08+a*.25);part([.37,1.38,0],[0,0,.3],[.12,.12,.34],(WR?T.BANDAGE:{t:T.SLEEVE,s:T.SLEEVE,f:T.SKIN}),-.08+a*.25);
  const w=(h.wp+3)%4;const night=sunY()<-.02;const wp=h.wsel!==undefined?h.wsel:(night?w:4);
  if(wp===0){part([0,1.28,.5],[0,0,0],[.05,.07,.25],T.METAL_D,-a*.3);part([0,1.31,.78],[0,0,0],[.025,.025,.12],T.METAL_L,-a*.3);}
  else if(wp===1&&!h.triOut){part([.37,1.28,.5],[0,0,0],[.025,.025,.6],T.TRI,-a*.5);}
@@ -2428,8 +2465,8 @@ function step(dt){gameTime+=dt;const live=state==='play'||(NET.on&&(state==='pau
   if(P.stealthT>0){P.stealthT-=dt;if(P.stealthT<=0){P.stealthT=0;sfx('stealthOff');tip('隱身結束了');}}
   if(night&&!isNightPrev){banner('夜晚來臨！',curWorld==='pirate'?'骷髏海盜變多了——小心骷髏狗和海盜船長':'殭屍、骷髏、爆爆怪出沒——躲進屋裡或插上火把');sfx('night');}
   if(!night&&isNightPrev){if(isClient())dayCount=Math.max(dayCount,(NET.nightDay||dayCount-1)+1);else dayCount++;stats.best=Math.max(stats.best,dayCount);banner(`第 ${dayCount} 天`,P.sleepMsg?'睡了一個好覺，血量全滿！':'撐過了夜晚！怪物在陽光下消散');P.sleepMsg=false;sfx('dawn');saveGame();}
-  isNightPrev=night;
-  if(night&&!isClient()&&curWorld!=='pirate'&&curWorld!=='pyramid'){spawnT-=dt;const np=NET.on?netPlayers().length:1;const cap=Math.min(5+dayCount*2,16)+(np-1)*4;if(spawnT<=0){spawnT=2.6/Math.max(1,np*.7);const sp=NET.on?(netPlayers()[Math.random()*np|0]||P):P;if(mobs.filter(m=>!m.dead&&m.type!=='bee').length<cap)trySpawn(sp.x,sp.z,16,30);}}
+  isNightPrev=night;pyrDayCheck();
+  if(night&&!isClient()&&curWorld!=='pirate'&&curWorld!=='pyramid'){spawnT-=dt;const np=NET.on?netPlayers().length:1;const cap=Math.min(5+dayCount*2+(np-1)*4,MOB_CAP);if(spawnT<=0){spawnT=2.6/Math.max(1,np*.7);const sp=NET.on?(netPlayers()[Math.random()*np|0]||P):P;if(mobs.filter(m=>!m.dead&&m.type!=='bee').length<cap)trySpawn(sp.x,sp.z,16,30);}}
   if(state==='play')magicTick(dt);
   if(state==='play'){if(P.sleepT>0)sleepStep(dt);else if(P.bedWait)bedWaitStep(dt);else updatePlayer(dt);bedHintUpd(dt);checkPortal(dt);}else if(P.sleepT>0)sleepStep(dt);saveT+=dt;if(saveT>30)saveGame();
   weather(dt);portalMotes(dt);
@@ -2582,7 +2619,7 @@ function clientStart(w){aInit();sfx('click');promo=false;NET.on=true;NET.role='c
 function clientRecv(d){
  if(d.t==='snap')netApplySnap(d);
  else if(d.t==='blk')netApplyBlocks(d.a);
- else if(d.t==='hurt'){if(d.fx==='blast'&&noBlast())return;hurtPlayer(d.dmg,d.sx,d.sz,d.kb);if(d.fx==='burn')P.burnT=2.5;if(d.fx==='venom')envenom();if(d.fx==='slow'){P.slowT=3;tip('被冰凍住了，行動變慢！');}}
+ else if(d.t==='hurt'){if(d.fx==='blast'&&noBlast())return;hurtPlayer(d.dmg,d.sx,d.sz,d.kb,d.fx==='gore');if(d.fx==='burn')P.burnT=2.5;if(d.fx==='venom')envenom();if(d.fx==='slow'){P.slowT=3;tip('被冰凍住了，行動變慢！');}}
  else if(d.t==='loot'){if(d.kill)kills++;luckDrops(d.drops||[]).forEach(([k,n],i)=>{inv[k]=(inv[k]||0)+n;setTimeout(()=>addNum(d.x,d.y+1.4+i*.35,d.z,'+'+n+' '+ITEM[k][0],'#9cff7a'),i*150);});if(d.drops&&d.drops.length)sfx('pick');}
  else if(d.t==='power'){const D_=BOSS[d.kind];flags[D_.power]=true;setTimeout(()=>{banner('擊敗 '+D_.name+'！','獲得「'+D_.pname+'」：'+D_.pdesc);sfx('powerUp');},700);}
  else if(d.t==='msg')banner(d.big,d.small);
@@ -2652,7 +2689,7 @@ function netClientMobs(dt){for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];m.f
 // ---------- 房主：玩家清單、目標、受傷 ----------
 function netPlayers(){const a=[];if(state==='play'||state==='paused'||state==='craft')a.push(P);for(const p of NET.rp.values())if(!p.dead&&p.hp>0)a.push(p);return a;}
 function pickTgt(m){const ps=netPlayers();let best=null,bd=1e9,hid=true;for(const p of ps){const d=Math.hypot(p.x-m.x,p.z-m.z);const h=p.stealthT>0;if(!h&&(hid||d<bd)){best=p;bd=d;hid=false;}else if(hid&&d<bd){best=p;bd=d;}}return[best,hid];}
-function hurtRef(ref,dmg,sx,sz,kb,fx){if(!ref)return;if(ref===P){if(state!=='play')return;if(fx==='blast'&&noBlast())return;hurtPlayer(dmg,sx,sz,kb);if(fx==='burn')P.burnT=2.5;if(fx==='venom')envenom();if(fx==='slow'){P.slowT=3;tip('被冰凍住了，行動變慢！');}return;}
+function hurtRef(ref,dmg,sx,sz,kb,fx){if(!ref)return;if(ref===P){if(state!=='play')return;if(fx==='blast'&&noBlast())return;hurtPlayer(dmg,sx,sz,kb,fx==='gore');if(fx==='burn')P.burnT=2.5;if(fx==='venom')envenom();if(fx==='slow'){P.slowT=3;tip('被冰凍住了，行動變慢！');}return;}
  const c=NET.conns.get(ref.id);if(c)sendTo(c,{t:'hurt',dmg,sx,sz,kb,fx});}
 function nearPlayers(x,y,z,r){return netPlayers().filter(p=>Math.hypot(p.x-x,p.y+.9-y,p.z-z)<r);}
 function anyPlayerNear(x,z,r){return netPlayers().some(p=>Math.hypot(p.x-x,p.z-z)<r);}
@@ -2723,10 +2760,29 @@ Object.assign(CICON,{
 SFX.scorpClick=()=>{const t=AU.ctx.currentTime,o=out(null,.35);[0,.05,.1,.19].forEach(d=>osc('square',1900,700,t+d,.025,.09,o,.002));};
 SFX.venom=()=>{const t=AU.ctx.currentTime,o=out(null,.5);[0,.11,.22].forEach((d,i)=>osc('triangle',330-i*60,150-i*30,t+d,.2,.14,o,.01));};
 SFX.cure=()=>{const t=AU.ctx.currentTime,o=out(null,.5);[523,784,1175,1568].forEach((f,i)=>osc('triangle',f,f*1.01,t+i*.07,.3,.09,o,.01));};
+SFX.bullSnort=p=>{const t=AU.ctx.currentTime,o=out(p,.8);[0,.2].forEach(d=>nz(t+d,.14,.55,o,'bandpass',520,240,2,.02));osc('triangle',118,84,t+.42,.34,.18,o,.04);osc('triangle',121,90,t+.42,.34,.12,o,.04);};
+SFX.bullBlock=p=>{const t=AU.ctx.currentTime,o=out(p,.5);osc('triangle',240,200,t,.09,.16,o,.002);nz(t,.05,.3,o,'bandpass',1400,700,4,.002);};
+SFX.bullHit=p=>{const t=AU.ctx.currentTime,o=out(p,.9);osc('sine',190,45,t,.28,.4,o,.002);nz(t,.1,.5,o,'bandpass',900,300,1,.002);osc('square',330,160,t+.03,.09,.07,o,.002);};
+SFX.pyrRestore=()=>{const t=AU.ctx.currentTime,o=out(null,.6);nz(t,.9,.25,o,'bandpass',300,1800,3,.2);[294,370,440,554].forEach((f,i)=>osc('sine',f,f,t+.25+i*.13,.5,.08,o,.02));};
+// ---------- 金字塔每天早上輪流復原一層：一樓 → 二樓 → 三樓 ----------
+const PYR_AREA={cx:64,cz:52,floors:[{y:[13,21],half:21},{y:[22,28],half:15},{y:[29,35],half:9}]};
+let PYR_BASE=null,PYR_BASE_META=null;
+function pyrRestore(i){const A=PYR_AREA,f=A.floors[i];const wd=curWorld==='pyramid'?{edits,meta}:worldsData.pyramid;
+ if(wd){const list=[...wd.edits.keys()].filter(k=>{const x=k%W,z=Math.floor(k/W)%D,y=Math.floor(k/(W*D));return y>=f.y[0]&&y<=f.y[1]&&Math.abs(x-A.cx)<=f.half&&Math.abs(z-A.cz)<=f.half;});
+  for(const k of list){if(curWorld==='pyramid'&&PYR_BASE){const x=k%W,z=Math.floor(k/W)%D,y=Math.floor(k/(W*D));setB(x,y,z,PYR_BASE[k],true,PYR_BASE_META.get(k));}else wd.meta.delete(k);wd.edits.delete(k);}}
+ if(curWorld==='pyramid'&&state!=='title'){let n=0;while(n++<8&&collides(P.x,P.y,P.z,P.hw,P.h))P.y+=1;}
+ const msg='🔧 金字塔'+'一二三'[i]+'樓復原了';sfx('pyrRestore');setTimeout(()=>{tip(msg);if(NET.on)netSend({t:'tip',txt:msg});},3600);}
+function pyrDayCheck(){if(isClient())return;if(flags.pyrDay===undefined||flags.pyrDay>dayCount)flags.pyrDay=dayCount;
+ if(flags.pyrDay<dayCount){flags.pyrDay=dayCount;const i=(flags.pyrStep||0)%3;flags.pyrStep=(i+1)%3;pyrRestore(i);saveGame();}}
+Object.assign(CICON,{
+ bullhorn:r=>{r(3,11,4,4,'#8a6a40');r(5,8,4,4,'#d8c8a0');r(7,6,4,3,'#e8dcc0');r(9,4,3,3,'#f4ecd8');r(11,2,2,3,'#fffaf0');r(4,12,2,2,'#b09060');},
+ bhat:r=>{r(2,10,12,3,'#1a1a22');r(4,5,8,5,'#22222c');r(3,9,10,1,'#d8b040');r(6,6,4,3,'#f0ece4');for(const x of[0,14]){r(x,5,2,5,'#e8dcc0');r(x,3,2,2,'#fffaf0');}r(2,8,2,2,'#c8b890');r(12,8,2,2,'#c8b890');},
+ bihelm:r=>{r(3,9,10,5,'#9aa2ac');r(7,9,2,5,'#c8d0d8');r(2,8,12,2,'#1a1a22');r(4,3,8,5,'#22222c');r(3,7,10,1,'#d8b040');r(6,4,4,3,'#f0ece4');for(const x of[0,14]){r(x,4,2,5,'#e8dcc0');r(x,2,2,2,'#fffaf0');}r(2,6,2,2,'#c8b890');r(12,6,2,2,'#c8b890');}});
+Object.assign(ITEM,{bullhorn:['公牛角','bullhorn'],bhat:['公牛角海盜帽','bhat'],bihelm:['公牛角海盜鐵頭盔','bihelm']});
 let scorpT=3;
 function scorpSpawn(dt){if(sunY()>=-.02){for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(m.type==='scorp'&&!m.dead){burst(m.x,m.y+.2,m.z,T.SAND,14,2,{size:.1,life:.8,g:-1});mobs.splice(i,1);}}scorpT=1;return;}
  scorpT-=dt;if(scorpT>0)return;scorpT=3+Math.random()*3;const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length)return;
- const outs=pl.filter(q=>pyrFloor(q)<0);if(!outs.length||mobs.filter(m=>!m.dead&&m.type==='scorp').length>=6+(pl.length-1)*2)return;const c=outs[Math.random()*outs.length|0];
+ const outs=pl.filter(q=>pyrFloor(q)<0);if(!outs.length||hostileCount()>=MOB_CAP||mobs.filter(m=>!m.dead&&m.type==='scorp').length>=6+(pl.length-1)*2)return;const c=outs[Math.random()*outs.length|0];
  for(let k=0;k<20;k++){const a=Math.random()*6.283,r=14+Math.random()*18,x=Math.floor(c.x+Math.cos(a)*r),z=Math.floor(c.z+Math.sin(a)*r);if(x<3||z<3||x>=W-3||z>=D-3)continue;
   if(Math.max(Math.abs(x-PYR.cx),Math.abs(z-PYR.cz))<30)continue;if(Math.hypot(x-spawnPt.x,z-spawnPt.z)<14)continue;const y=topY(x,z);if(getB(x,y,z)!==B.SAND||getB(x,y+1,z)!==B.AIR)continue;
   const m=spawnMob('scorp',x+.5,y+1,z+.5);burst(m.x,m.y+.2,m.z,T.SAND,12,2,{size:.1,life:.8,g:-1});return;}}
