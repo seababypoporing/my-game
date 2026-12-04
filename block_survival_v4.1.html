@@ -733,6 +733,9 @@ function buildChunk(c){let mn=0,wn=0;const x0=c.cx*CS,z0=c.cz*CS;const p=[0,0,0]
  gl.bindBuffer(gl.ARRAY_BUFFER,c.vb);gl.bufferData(gl.ARRAY_BUFFER,MB.subarray(0,mn),gl.STATIC_DRAW);c.n=mn/6;
  gl.bindBuffer(gl.ARRAY_BUFFER,c.wb);gl.bufferData(gl.ARRAY_BUFFER,WB.subarray(0,wn),gl.STATIC_DRAW);c.wn=wn/6;c.dirty=false;}
 function shapeMesh(buf,n,x,y,z,b){const E={buf,n},I=[1,0,0,0,1,0,0,0,1],i=idx(x,y,z),m=meta.get(i)||0,d=m&3,[dx,dz]=DIRV[d],info=BI[b];const L=.93;
+ if(info.shape==='cglass'){const cx=x+.5,cz=z+.5,C={t:T.CACT_T,b:T.CACT_T,s:T.CACT_S};const bx=(ox,cy,oz,hx,hy,hz,t)=>boxInto(E,I,[cx+ox,y+cy,cz+oz],hx,hy,hz,t,1);
+  bx(0,.09,0,.34,.07,.34,T.SAND);bx(0,.47,0,.12,.31,.12,C);bx(-.2,.42,0,.09,.06,.07,C);bx(-.25,.55,0,.06,.13,.06,C);bx(.2,.52,0,.09,.06,.07,C);bx(.25,.64,0,.06,.12,.06,C);bx(0,.82,0,.07,.04,.07,T.CACT_FL);
+  boxInto(E,I,[cx,y+.5,cz],.498,.498,.498,T.CGLASS,1.05);return E.n;}
  if(info.shape==='plant'){if(b===B.MUSHROOM){boxInto(E,I,[x+.5,y+.14,z+.5],.06,.14,.06,T.BONE,L);boxInto(E,I,[x+.5,y+.33,z+.5],.2,.07,.2,T.MUSH,L);}
   else{boxInto(E,I,[x+.5,y+.24,z+.5],.025,.24,.025,T.STEM,L);boxInto(E,I,[x+.58,y+.18,z+.5],.08,.015,.04,T.STEM,L);boxInto(E,I,[x+.5,y+.52,z+.5],.11,.07,.11,info.s,L);}return E.n;}
  if(info.shape==='deco'){boxInto(E,I,[x+.5,y+.1,z+.5],.36,.1,.36,{t:T.LOG_T,b:T.LOG_T,s:T.LOG_S},L);boxInto(E,I,[x+.5,y+.26,z+.5],.05,.06,.05,T.BLACK,L);
@@ -1044,7 +1047,7 @@ let state='title',gameTime=0,tod=.03,dayCount=1,isNightPrev=false,promo=true;
 const DAYLEN=300;
 const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,hw:.3,h:1.8,yaw:0,pitch:0,onGround:false,hp:20,inv:0,hurtT:99,regenT:0,slot:4,stepD:0,prevVy:0,inWater:false};
 const inv={};let flags={},kills=0,stats={best:0};
-let sub=[0,0,0,0];const BLOCKSLOT=[['dirt','sand','glass','ice'],['cobble','bricks','bstair','hard'],['planks','log','wstair','door','bed','nestbee','nestempty'],['torch','bucket','bomb','beedeco','flowerp','flowery']];let bucketFill='';
+let sub=[0,0,0,0];const BLOCKSLOT=[['dirt','sand','glass','ice'],['cobble','bricks','bstair','hard'],['planks','log','wstair','door','bed','nestbee','nestempty'],['torch','bucket','bomb','beedeco','flowerp','flowery','cactus','cglass']];let bucketFill='';
 const SLOTS=[{k:'gun',n:'槍',ic:T.I_GUN},{k:'melee',n:'近戰武器',ic:'fist'},{k:'ranged',n:'弓／三叉戟',ic:T.I_BOW},{k:'gren',n:'手榴彈',ic:T.I_GREN},{k:'pick',n:'十字鎬',ic:T.I_PICK},{k:'b0'},{k:'b1'},{k:'b2'},{k:'b3'}];
 const WP={gunCd:0,triOut:false,charge:0,charging:false,grenCd:0,swing:0,recoil:0,flash:0,mineT:0,mineK:'',mineSnd:0,eatCd:0,bob:0,useT:0};
 let mobs=[],parts=[],projs=[],nums=[],dlights=[],tracers=[];
@@ -2684,7 +2687,12 @@ paint(T.CACT_S,(x,y)=>{if(x%4===1&&y%4===2)return[245,240,200];const c=jit([62,1
 paint(T.CACT_T,(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<3?jit([150,200,100],8):jit([70,150,70],7);});
 paint(T.SCORP,(x,y)=>{const c=jit([116,52,40],8);return y%5===0?shadeC(c,.68):(x+y)%9===0?[190,104,60]:c;});
 paint(T.SCORP_D,(x,y)=>jit([62,26,24],6));
-B.CACTUS=51;defB(B.CACTUS,[T.CACT_T,T.CACT_T,T.CACT_S],.5,{});
+B.CACTUS=51;defB(B.CACTUS,[T.CACT_T,T.CACT_T,T.CACT_S],.5,{drop:'cactus',mat:'wood'});
+// v4.1：仙人掌玻璃（玻璃罩裡的小仙人掌）
+Object.assign(T,{CGLASS:151,CACT_FL:152});
+paint(T.CGLASS,(x,y)=>{if(x==0||y==0||x==15||y==15)return[170,236,214];if(x==1||y==1)return(x+y)%3?[0,0,0,0]:[220,250,240];if(x+y==7&&x>1&&y>1)return[240,255,250];if(x+y==23&&x>10&&x<13)return[220,250,240];return[0,0,0,0];});
+paint(T.CACT_FL,(x,y)=>(x+y)%3?[255,120,170]:[255,190,214]);
+B.CGLASS=52;defB(B.CGLASS,[T.CGLASS,T.CGLASS,T.CGLASS],.4,{drop:'cglass',clear:true,mat:'glass',shape:'cglass'});
 function plantCacti(S,G,R,cx,cz,GY,HB){let n=0;for(let k=0;k<600&&n<38;k++){const x=5+R()*118|0,z=5+R()*118|0;if(Math.max(Math.abs(x-cx),Math.abs(z-cz))<HB+4)continue;if(z>cz&&Math.abs(x-cx)<12)continue;
  let g=H-8;while(g>1&&G(x,g,z)===B.AIR)g--;if(G(x,g,z)!==B.SAND)continue;let free=true;for(let a=-2;a<=2&&free;a++)for(let y=1;y<=5;y++)if(G(x+a,g+y,z)!==B.AIR){free=false;break;}if(!free)continue;
  const h=2+(R()*3|0);for(let y=1;y<=h;y++)S(x,g+y,z,B.CACTUS);if(h>=3){const d=R()<.5?1:-1;S(x+d,g+2,z,B.CACTUS);S(x+d*2,g+2,z,B.CACTUS);S(x+d*2,g+3,z,B.CACTUS);if(R()<.5){S(x-d,g+h-1,z,B.CACTUS);S(x-d*2,g+h-1,z,B.CACTUS);S(x-d*2,g+h,z,B.CACTUS);}}n++;}}
@@ -2706,6 +2714,9 @@ function kingLedge(m){if(curWorld!=='pyramid'||!m.onGround)return;const y=Math.f
 // 毒蠍（只在金字塔外面）
 MOB.scorp={hp:18,sp:2.9,h:.7,hw:.4,name:'毒蠍',cursed:true};
 Object.assign(ITEM,{stail:['蠍尾','stail'],antidote:['解毒藥水','antidote']});
+Object.assign(ITEM,{cactus:['仙人掌方塊',T.CACT_S,B.CACTUS],cglass:['仙人掌玻璃','cglass',B.CGLASS]});
+Object.assign(CICON,{cglass:r=>{r(2,1,12,14,'#aaecd6');r(3,2,10,12,'#1e3a38');r(7,4,2,8,'#4aa04e');r(5,7,2,2,'#4aa04e');r(5,5,1,2,'#6ac06a');r(9,6,2,2,'#4aa04e');r(10,4,1,2,'#6ac06a');r(7,3,2,1,'#ff78aa');r(4,12,8,2,'#e0c888');r(3,3,1,4,'#f0fffa');r(4,2,2,1,'#f0fffa');}});
+RECIPES.push({n:'仙人掌玻璃',need:{cactus:1,glass:1},give:{cglass:1},ic:'cglass',d:'裝飾方塊：玻璃罩裡的小仙人掌（放在第 9 格）。仙人掌在金字塔外面採'});
 Object.assign(CICON,{
  stail:r=>{r(3,11,4,4,'#743428');r(6,9,4,4,'#8a4030');r(9,6,4,4,'#743428');r(10,3,3,4,'#8a4030');r(8,2,3,2,'#3e1a18');r(6,3,2,2,'#c8ff6a');r(4,12,2,1,'#be6840');r(10,7,2,1,'#be6840');},
  antidote:r=>{r(7,1,2,2,'#c8a070');r(6,3,4,2,'#dfe8f4');r(4,5,8,8,'#3aa84a');r(5,6,6,6,'#62d05a');r(7,7,2,5,'#ffffff');r(5,9,6,1,'#ffffff');r(4,13,8,1,'#1a6a2a');r(3,6,1,6,'#2a8a3a');r(12,6,1,6,'#2a8a3a');}});
@@ -2713,7 +2724,8 @@ SFX.scorpClick=()=>{const t=AU.ctx.currentTime,o=out(null,.35);[0,.05,.1,.19].fo
 SFX.venom=()=>{const t=AU.ctx.currentTime,o=out(null,.5);[0,.11,.22].forEach((d,i)=>osc('triangle',330-i*60,150-i*30,t+d,.2,.14,o,.01));};
 SFX.cure=()=>{const t=AU.ctx.currentTime,o=out(null,.5);[523,784,1175,1568].forEach((f,i)=>osc('triangle',f,f*1.01,t+i*.07,.3,.09,o,.01));};
 let scorpT=3;
-function scorpSpawn(dt){scorpT-=dt;if(scorpT>0)return;scorpT=3+Math.random()*3;const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length)return;
+function scorpSpawn(dt){if(sunY()>=-.02){for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(m.type==='scorp'&&!m.dead){burst(m.x,m.y+.2,m.z,T.SAND,14,2,{size:.1,life:.8,g:-1});mobs.splice(i,1);}}scorpT=1;return;}
+ scorpT-=dt;if(scorpT>0)return;scorpT=3+Math.random()*3;const pl=NET.on?netPlayers():(state==='play'?[P]:[]);if(!pl.length)return;
  const outs=pl.filter(q=>pyrFloor(q)<0);if(!outs.length||mobs.filter(m=>!m.dead&&m.type==='scorp').length>=6+(pl.length-1)*2)return;const c=outs[Math.random()*outs.length|0];
  for(let k=0;k<20;k++){const a=Math.random()*6.283,r=14+Math.random()*18,x=Math.floor(c.x+Math.cos(a)*r),z=Math.floor(c.z+Math.sin(a)*r);if(x<3||z<3||x>=W-3||z>=D-3)continue;
   if(Math.max(Math.abs(x-PYR.cx),Math.abs(z-PYR.cz))<30)continue;if(Math.hypot(x-spawnPt.x,z-spawnPt.z)<14)continue;const y=topY(x,z);if(getB(x,y,z)!==B.SAND||getB(x,y+1,z)!==B.AIR)continue;
@@ -2815,7 +2827,7 @@ Object.assign(SFX,{
  cast_sc_sand(){const t=N(),o=out(null,.75);nz(t,1.4,.55,o,'bandpass',400,1500,1.5,.3);[50,51,56].forEach((n,i)=>osc('sawtooth',mtof(n),mtof(n)*.97,t+i*.18,.8,.06,o,.1));},
  cast_sunbomb(){const t=N(),o=out(null,.75);osc('sine',400,1200,t,.12,.1,o,.004);nz(t+.14,.4,.6,o,'lowpass',2000,200);}});}
 
-window.__dbg={v40:{AU,SCENE_MUSIC},v39:{openKeys,closeKeys,setSkillSlot,SKM:()=>SKM,inv:()=>inv},v38:{bossReward,bossRoll,useActive,castSpell,activeSkills,releaseBow,WP,BOSS,SFX},PYR_:()=>PYR,envenom,drinkCure,renderCraft,pyrFloor,NET,spawnBossAt,MAGE,spells:()=>spells,mana:()=>mana,setMana:v=>mana=v,goSleep,netPlayers,hurtMobT:hurtMob,P_:()=>P,breakBlock,spawnBoss,useStealth,flagsR:()=>flags,portals:()=>portals,travel,loadWorld,applyTheme,cw:()=>curWorld,lit:()=>litBombs,igniteBomb,spawnMob,interact,facingDir,meta:()=>meta,nests:()=>nests,SFX,AU,sfx,dayStep,nightStep,saveGame,readSave,setFlag:(k,v)=>flags[k]=v,lava:()=>lavaCells,getB,setB,useBucket,setFill:v=>bucketFill=v,B,P,inv,mobs:()=>mobs,setTod:v=>tod=v,state:()=>state,startGame,trySpawn,explode,fps:()=>fpsAvg,flags};
+window.__dbg={v41:{setTod:v=>tod=v,sunY,sub:()=>sub,B,getB,setB,buildCraft:renderCraft},v40:{AU,SCENE_MUSIC},v39:{openKeys,closeKeys,setSkillSlot,SKM:()=>SKM,inv:()=>inv},v38:{bossReward,bossRoll,useActive,castSpell,activeSkills,releaseBow,WP,BOSS,SFX},PYR_:()=>PYR,envenom,drinkCure,renderCraft,pyrFloor,NET,spawnBossAt,MAGE,spells:()=>spells,mana:()=>mana,setMana:v=>mana=v,goSleep,netPlayers,hurtMobT:hurtMob,P_:()=>P,breakBlock,spawnBoss,useStealth,flagsR:()=>flags,portals:()=>portals,travel,loadWorld,applyTheme,cw:()=>curWorld,lit:()=>litBombs,igniteBomb,spawnMob,interact,facingDir,meta:()=>meta,nests:()=>nests,SFX,AU,sfx,dayStep,nightStep,saveGame,readSave,setFlag:(k,v)=>flags[k]=v,lava:()=>lavaCells,getB,setB,useBucket,setFill:v=>bucketFill=v,B,P,inv,mobs:()=>mobs,setTod:v=>tod=v,state:()=>state,startGame,trySpawn,explode,fps:()=>fpsAvg,flags};
 </script>
 </body>
 </html>
