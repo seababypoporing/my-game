@@ -45,7 +45,7 @@ input.tx{font:inherit;font-size:18px;font-weight:800;padding:10px 12px;border-ra
 .ccard canvas{width:96px;height:120px}
 .ccard .nm{font-size:20px;font-weight:900;margin:4px 0}
 .ccard .ds{font-size:13px;color:var(--mut);line-height:1.5;min-height:40px}
-.ccard .sk{font-size:12.5px;text-align:left;margin-top:6px;line-height:1.6;color:#dfe6ff}
+#cards .ccard .sk{position:static;display:block;width:auto;height:auto;border:0;background:none;box-shadow:none;border-radius:0;cursor:inherit;font-size:12.5px;text-align:left;margin-top:6px;line-height:1.6;color:#dfe6ff}
 .ccard .lv{font-size:12px;color:var(--gold);font-weight:800}
 @media (max-width:640px){#cards{grid-template-columns:1fr}.ccard{display:grid;grid-template-columns:70px 1fr;text-align:left;gap:8px;align-items:center}.ccard canvas{width:64px;height:80px;grid-row:span 3}.ccard .sk{display:none}}
 #netStatus{margin-top:10px;font-weight:700;min-height:22px}
@@ -138,7 +138,7 @@ body.touch #tip{top:38%}
 <div id="sndbar"><button class="rbtn" id="bFull" title="全螢幕" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="fsIn" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fsOut" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="rbtn" id="bMus" title="音樂">🎵</button><button class="rbtn" id="bSfx" title="音效">🔊</button></div>
 
 <div id="title">
-  <div id="logo"><div class="t">晶光遠征隊</div><div class="s">CRYSTAL EXPEDITION</div><div class="v">3D 試玩版 v0.2</div></div>
+  <div id="logo"><div class="t">晶光遠征隊</div><div class="s">CRYSTAL EXPEDITION</div><div class="v">3D 試玩版 v0.4</div></div>
   <div id="tBtns">
     <button class="btn gold" id="bSolo">⚔️ 單人冒險</button>
     <button class="btn" id="bNet">🌐 連線模式（最多 3 人）</button>
@@ -4390,6 +4390,7 @@ function genForest(seed,theme){const r=mulberry(seed),w=58,h=40,m=newMap(w,h,the
  // 平滑
  for(let pass=0;pass<2;pass++){const g2=m.g.slice();for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(m.g[(yy+dy)*w+xx+dx]!==T.TREE)n++;g2[yy*w+xx]=n>=5?T.GRASS:T.TREE;}m.g=g2;}
  for(const [px,py] of path)S(px,py,T.PATH);for(const [px,py] of path)if(r()<.6)S(px,py+(r()<.5?1:-1),T.PATH);
+ for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];let cx=a[0],cy=a[1];while(cx!==b[0]){cx+=Math.sign(b[0]-cx);S(cx,cy,T.PATH);}while(cy!==b[1]){cy+=Math.sign(b[1]-cy);S(cx,cy,T.PATH);}}
  // 只保留連通區域
  const seen=new Uint8Array(w*h),q=[m.start[1]*w+m.start[0]];seen[q[0]]=1;while(q.length){const i=q.pop(),cx=i%w,cy=i/w|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=(cy+dy)*w+cx+dx;if(!seen[j]&&m.g[j]!==T.TREE){seen[j]=1;q.push(j);}}}
  for(let i=0;i<w*h;i++)if(!seen[i]&&m.g[i]!==T.TREE)m.g[i]=T.TREE;
@@ -4830,9 +4831,14 @@ function addM(c,op=1){return new THREE.MeshBasicMaterial({color:c,transparent:tr
 function M(g,m,s,p,par,r){const o=new THREE.Mesh(GEO[g],m);o.scale.set(s[0],s[1],s[2]);if(p)o.position.set(p[0],p[1],p[2]);if(r)o.rotation.set(r[0],r[1],r[2]);if(par)par.add(o);return o;}
 const SHM=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false});
 const addShadow=(par,r)=>M('disc',SHM,[r,r,1],[0,.02,0],par,[-Math.PI/2,0,0]);
+// 角色被樹／牆擋住時透出的剪影：第二次繪圖只畫「比現有深度更遠」的角色像素；遮罩緩衝讓每個像素只畫一次，也不畫在角色已經看得到的地方
+const XM=new THREE.MeshBasicMaterial({color:0xaee3ff,transparent:true,opacity:.75,depthWrite:false,depthFunc:THREE.GreaterDepth,fog:false,
+ stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilRef:1,stencilZPass:THREE.ReplaceStencilOp});
+// 純色背景會讓 three.js 強制清畫面（連 autoClear=false 也一樣），所以第二次繪圖要先拿掉背景
+function xray(){const bg=SCN.background;R3.autoClear=false;SCN.background=null;SCN.overrideMaterial=XM;CAM.layers.set(1);R3.render(SCN,CAM);CAM.layers.set(0);SCN.overrideMaterial=null;SCN.background=bg;R3.autoClear=true;}
 
 function init3D(){
- R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R3.outputEncoding=THREE.sRGBEncoding;
+ R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,stencil:true,powerPreference:'high-performance'});R3.outputEncoding=THREE.sRGBEncoding;
  SCN=new THREE.Scene();CAM=new THREE.PerspectiveCamera(38,1,.5,160);
  HEMI=new THREE.HemisphereLight(0xffffff,0x444444,.9);SUN=new THREE.DirectionalLight(0xfff0d0,1);SUN.position.set(-5,12,7);
  PLIGHT=new THREE.PointLight(0xcfeaff,0,11,1.3);   // 跟著玩家的光（深林、遺跡用；一直存在，換區時燈數不變就不必重編著色器）
@@ -4934,7 +4940,10 @@ function mkNpc(key){let h;
 const VIEWS=new Set();
 function viewOf(o,mk){let v=o._v;if(!v||(v.dead&&!v.reuse)){v=o._v=mk(o);DYN.add(v.obj);VIEWS.add(v);}else if(v.dead){v.dead=false;DYN.add(v.obj);VIEWS.add(v);}v.seen=FR;return v;}
 function sweep(){for(const v of VIEWS)if(v.seen!==FR){DYN.remove(v.obj);VIEWS.delete(v);v.dead=true;if(v.dispose)v.dispose();}}
-function mkActorView(p){const h=HeroRig.make(ROLE[p.cls]),obj=h.obj;obj.scale.setScalar(.85);addShadow(obj,.6);
+function mkActorView(p){const h=HeroRig.make(ROLE[p.cls]),obj=h.obj;obj.scale.setScalar(.85);
+ // 角色零件：進第 1 層（剪影用），並在正常繪圖時把看得到的像素標進遮罩；陰影、光環在這之後才加，所以不在剪影裡
+ obj.traverse(o=>{if(o.isMesh){o.layers.enable(1);const m=o.material;m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;}});
+ addShadow(obj,.6);
  const ring=M('ring',addM(0x6fd3ff,.8),[.8,.8,1],[0,.04,0],obj,[-Math.PI/2,0,0]);
  const guard=M('tor',addM(0xffe27a,.7),[.85,.85,.85],[0,.9,0],obj,[Math.PI/2,0,0]);ring.visible=guard.visible=false;
  return{obj,h,ring,guard,cls:p.cls,reuse:true,yaw:Math.PI/2,lx:p.x,ly:p.y,faceT:0,faceA:0};}
@@ -5057,7 +5066,7 @@ function render(){if(!MAP||!R3||!MAP3)return;const now=performance.now(),dt=Math
  for(const p of PL)syncActor(p,dt);for(const m of mobs)if(m.hp>0)syncMob(m,dt);
  for(const s of slashes)syncSlash(s);for(const r of rings)syncRing(r);for(const b of bolts)syncBolt(b);sweep();
  poolsBegin();for(const x of drops)syncDrop(x);for(const p of projs)syncProj(p);for(const t of teles)syncTele(t);poolsEnd();
- syncParts();R3.render(SCN,CAM);drawOverlay();}
+ syncParts();R3.render(SCN,CAM);xray();drawOverlay();}
 // 名字、傷害數字、血條、救援進度：高解析度 2D 疊在 3D 上
 function drawOverlay(){const g=ovg,S=DPR,fs=Math.round(14*S);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,OV.width,OV.height);g.textAlign='center';g.lineJoin='round';
  const txt=(t,x,y,sz,col)=>{g.font=`900 ${sz}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;g.lineWidth=Math.max(3,sz*.22);g.strokeStyle='#140f22';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
