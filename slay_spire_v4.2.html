@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>深淵尖塔 v3.8</title>
+<title>深淵尖塔 v4.2</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{--cw:clamp(72px,18.5vw,116px)}
@@ -169,12 +169,13 @@ h1.title{font-size:clamp(44px,12vw,84px);margin:0;letter-spacing:8px;background:
 .cdx.lock{opacity:.45;border-color:#444}
 .seqt{color:#9fd3ff;font-size:13px}
 /* 隊伍模式 */
+.hud{--handH:max(calc(clamp(56px,14vw,90px)*2.22),calc(var(--cw)*1.42 + 6px))}.hud #hand{height:var(--handH)}
 .pside.party{display:flex;flex-direction:column;gap:0;align-items:center}
 .pside.party .cr{min-width:66px;padding:1px 3px}
 .pside.party .avatar{font-size:clamp(30px,8.5vw,58px)}
 .pside.party .hpbar{width:clamp(62px,16vw,104px)}
 .pside.party .intent{height:2px}
-.pside.party .sts{min-height:0}
+.pside.party .sts{height:16px;min-height:16px;flex-wrap:nowrap;white-space:nowrap;width:0;min-width:100%;max-width:none}
 .player.down{filter:grayscale(1) brightness(.55)}
 .player.down .avatar::after{content:'💀';position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:24px}
 .player.taunt{outline:2px solid #ff9a3a;background:#ff9a3a1a}
@@ -251,8 +252,11 @@ h1.title{font-size:clamp(44px,12vw,84px);margin:0;letter-spacing:8px;background:
 
 .tscreen{justify-content:space-between!important;padding-top:max(28px,env(safe-area-inset-top));padding-bottom:18px}
 .tscreen>*{margin:0!important}
-.tscreen .tspace{flex:1;min-height:42vh}
-.tscreen .tbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;max-width:560px}
+.tscreen .tspace{flex:1 1 42vh;min-height:0}
+.center,.mapwrap,#modal{scrollbar-width:thin;scrollbar-color:#5a4a6a transparent}
+.tscreen .tbtns{display:grid;grid-template-columns:160px 160px;gap:10px;justify-content:center}
+#app .tscreen>.tcont{position:fixed;left:calc(50% - 165px);width:330px;bottom:calc(34% + 14px)}
+@media (max-height:520px){#app .tscreen>.tcont{position:static;align-self:center}}
 .tscreen .btn.big{min-width:140px;padding:12px 16px}
 #promo .pf-hand{bottom:calc(20% + 10px)}
 @media (max-height:700px){#promo .pf-hand{display:none}}
@@ -357,16 +361,16 @@ body[data-tower="poison"] #app{background:radial-gradient(ellipse at 50% 115%,rg
 body[data-tower="ice"] #app{background:radial-gradient(ellipse at 50% -10%,rgba(150,220,255,.32),rgba(40,90,160,.16) 45%,transparent 75%),radial-gradient(ellipse at 50% 25%,#2c2040 0%,#140f1d 55%,#08060b 100%)}
 body.handfrz #hand .card:not(.tA){filter:saturate(.35) brightness(1.15) hue-rotate(170deg);outline:2px solid #9be7ff;outline-offset:-2px}
 body[data-tower="fire"] #app{background:radial-gradient(ellipse at 50% 110%,rgba(255,90,20,.38),rgba(120,20,0,.16) 45%,transparent 75%),radial-gradient(ellipse at 50% 25%,#2c2040 0%,#140f1d 55%,#08060b 100%)}
-#sndbar{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));z-index:150;display:flex;gap:8px}
-.rbtn{position:relative;width:52px;height:52px;border-radius:50%;font-size:24px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;border:2px solid #c9a25a;background:radial-gradient(circle at 40% 30%,#4a3560,#1d1428);box-shadow:inset 0 0 0 2px rgba(255,233,176,.15),0 3px 8px #000a}
+#sndbar{display:flex;align-items:center;gap:8px;z-index:150}
+.topbar #sndbar{border-left:1px solid #5a4a6a;padding-left:8px;margin-left:auto}
+#app>#sndbar{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
+.rbtn{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:32px;padding:0}
 .rbtn .fsOut{display:none}.rbtn.fs .fsIn{display:none}.rbtn.fs .fsOut{display:inline}
-.rbtn.off{opacity:.5;filter:grayscale(1)}.rbtn.off:after{content:'';position:absolute;left:9px;right:9px;top:50%;height:4px;background:#ff5a4a;transform:rotate(-40deg);border-radius:2px;box-shadow:0 0 0 1px #000}
-#fsTip{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));z-index:151;max-width:260px;padding:10px 14px;border-radius:12px;background:rgba(16,10,22,.94);border:2px solid #c9a25a;color:#fff;font-size:14px;line-height:1.55;font-weight:700;display:none;box-shadow:0 6px 18px #000a}
-body.hastop .topbar{padding-right:calc(190px + env(safe-area-inset-right))}
-body.notop #app{padding-top:calc(64px + env(safe-area-inset-top))}
+.rbtn.off{color:#8a7c9a}.rbtn.off:after{content:'';position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff5a4a;transform:rotate(-40deg)}
+#fsTip{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(48px + env(safe-area-inset-top));z-index:151;max-width:260px;padding:10px 14px;border-radius:12px;background:rgba(16,10,22,.94);border:2px solid #c9a25a;color:#fff;font-size:14px;line-height:1.55;font-weight:700;display:none;box-shadow:0 6px 18px #000a}
+body.notop #app{padding-top:calc(40px + env(safe-area-inset-top))}
 body.notop .tscreen{padding-top:6px}
-@media (max-width:640px){#sndbar{gap:6px;right:calc(8px + env(safe-area-inset-right))}.rbtn{width:44px;height:44px;font-size:20px}.rbtn svg{width:22px;height:22px}#fsTip{top:calc(58px + env(safe-area-inset-top))}
-  body.hastop .topbar{padding-right:calc(158px + env(safe-area-inset-right))}body.notop #app{padding-top:calc(54px + env(safe-area-inset-top))}}
+@media (max-width:760px){.topbar .sp{flex-basis:100%}.topbar .sp+.ib{margin-left:auto}.topbar #sndbar{margin-left:0}}
 #promo .pf-bg{transition:background 1s}
 #promo[data-tw="fire"] .pf-bg{background:radial-gradient(ellipse at 50% 85%,#7a2a0a 0%,#2a0f0a 50%,#0a0505 100%)}
 #promo[data-tw="ice"] .pf-bg{background:radial-gradient(ellipse at 50% 20%,#2a5a8a 0%,#0f1d33 55%,#05070c 100%)}
@@ -381,7 +385,7 @@ body.notop .tscreen{padding-top:6px}
 <div id="modal"></div>
 <button id="mclose" onclick="modalX()">✕</button>
 <div id="fsTip"></div>
-<div id="sndbar"><button class="rbtn" id="bFull" title="全螢幕" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffe9c2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="fsIn" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fsOut" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="rbtn" id="bMus" title="背景音樂" aria-label="背景音樂" onclick="toggleMusic()">🎵</button><button class="rbtn" id="bSfx" title="音效" aria-label="音效" onclick="toggleSfx()">🔊</button></div>
+<div id="sndbar"><button class="ib rbtn" id="bFull" title="全螢幕" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsIn" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fsOut" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="ib rbtn" id="bMus" title="背景音樂" aria-label="背景音樂" onclick="toggleMusic()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="ib rbtn" id="bSfx" title="音效" aria-label="音效" onclick="toggleSfx()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button></div>
 <div id="toast"></div>
 <script>
 'use strict';
@@ -819,10 +823,10 @@ function throwStar(h,t){const a=document.querySelector('#cr-'+h.uid+' .avatar'),
 /* ===== v2.2 首頁廣告影片（自動示範戰鬥，循環播放） ===== */
 const PROMO={on:false,timer:0,step:0,foes:[],heroes:[{uid:'dmw',ch:'w',isP:true},{uid:'dma',ch:'a',isP:true},{uid:'dmm',ch:'m',isP:true}]};
 const PROMO_FOES=['🐛','🐞','🍄','🧙','🦇','🐍','👹','🟢'];
-const PROMO_TW=[{k:'abyss',cap:'🗼 深淵塔：登頂後開啟塔廳，自由挑戰下一座塔',foes:PROMO_FOES,cards:['strike_w','neutral','fireball','cleave','icebolt']},
- {k:'fire',cap:'🌋 火塔：灼燒烈焰、炎龍絕招「滅世龍息」',foes:['🟠','👺','🐗','🧨','☄️','🦖'],cards:['flameslash','katon','fireball','lavabolt','phoenixfire']},
- {k:'ice',cap:'🧊 冰塔：冰寒凍手、冰霜女王「絕對零度」',foes:['🐺','🐢','🧊','❄️','🐧','🦉','🦣'],cards:['frostcleave','icedagger','icebolt','glacialspike','snowstorm']},
- {k:'poison',cap:'🍄 毒塔：劇毒蟲群、瘟疫之母「瘟疫引爆」',foes:['🦟','🕷️','🫧','🐌','🐀','🦗'],cards:['toxicaxe','needles','venomcloud','acidrain','purify']}];
+const PROMO_TW=[{k:'abyss',cap:'🗼 淵獄王座：登頂後開啟塔廳，自由挑戰下一座塔',foes:PROMO_FOES,cards:['strike_w','neutral','fireball','cleave','icebolt']},
+ {k:'fire',cap:'🌋 焚天龍塔：灼燒烈焰、炎龍絕招「滅世龍息」',foes:['🟠','👺','🐗','🧨','☄️','🦖'],cards:['flameslash','katon','fireball','lavabolt','phoenixfire']},
+ {k:'ice',cap:'🧊 寒獄冰宮：冰寒凍手、冰霜女王「絕對零度」',foes:['🐺','🐢','🧊','❄️','🐧','🦉','🦣'],cards:['frostcleave','icedagger','icebolt','glacialspike','snowstorm']},
+ {k:'poison',cap:'🍄 腐骨毒淵：劇毒蟲群、瘟疫之母「瘟疫引爆」',foes:['🦟','🕷️','🫧','🐌','🐀','🦗'],cards:['toxicaxe','needles','venomcloud','acidrain','purify']}];
 function promoFoeHTML(f){return`<div class="cr enemy pf-in" id="cr-${f.uid}"><div class="avatar">${f.emo==='🟢'?monSVG('slime'):f.emo==='🟠'?monSVG('lavaslime'):f.emo}</div><div class="hpbar"><div class="hpfill" style="width:${f.hp/f.max*100}%"></div></div></div>`}
 function promoHeroHTML(h){return`<div class="cr player" id="cr-${h.uid}"><div class="avatar"><span class="swingbox">${HERO_SVG[h.ch]}</span></div></div>`}
 function promoCards(ids){return(ids||PROMO_TW[0].cards).map((id,i)=>`<div class="pcard" data-k="${i}">${cardHTML({id,up:false})}</div>`).join('')}
@@ -1103,7 +1107,7 @@ const POOLS={
 // ================= 事件 =================
 const EVENTS={
  altar:{t:'神秘祭壇',e:'⛩️',txt:'一座沾滿乾涸血跡的祭壇散發著詭異紅光。祭壇上方懸浮著一件閃亮的物品……',opts:()=>{const c=Math.floor(G.p.maxHp*.15);return[
-   {l:`🩸 獻上鮮血（${isParty()?'全隊各失去 15% ':'失去 '+c+' '}生命，獲得一件隨機裝備）`,f:fin=>{eachHero(h=>{h.hp=Math.max(1,h.hp-Math.floor(h.maxHp*.15))});const r=gainRandomRelic();fin(r?`你割開手掌，鮮血滴落在祭壇上。你獲得了 ${REL[r].e} ${REL[r].n}！`:'祭壇吸收了你的鮮血，卻什麼也沒發生……')}},
+   {l:`🩸 獻上鮮血（${isParty()?'全隊各失去 15% ':'失去 '+c+' '}生命，獲得一件隨機裝備）`,f:fin=>{eachHero(h=>{h.hp=Math.max(1,h.hp-Math.floor(h.maxHp*.15))});const r=gainRandomRelic();fin(r?`你割開手掌，鮮血滴落在祭壇上。你獲得了 ${REL[r].e} ${REL[r].n}！${PICKNOTE?`<br><small>當場生效，不佔裝備格：${PICKNOTE}</small>`:''}`:'祭壇吸收了你的鮮血，卻什麼也沒發生……')}},
    {l:'🚶 離開',f:fin=>fin('你決定不冒這個險，轉身離開。')}]}},
  spring:{t:'幽暗泉水',e:'⛲',txt:'洞窟深處有一汪泛著藍光的泉水，水面平靜如鏡。',opts:()=>[
    {l:`💧 飲用（${isParty()?'全隊回復 1/3':'回復 '+Math.floor(G.p.maxHp/3)} 生命）`,f:fin=>{eachHero(h=>{h.hp=Math.min(h.maxHp,h.hp+Math.floor(h.maxHp/3))});sfx('heal');fin('泉水冰涼甘甜，你的傷口逐漸癒合。')}},
@@ -1150,7 +1154,7 @@ function eachHero(fn,withDown){if(!isParty()){fn(G.p);return}const keep=G.p;G.pa
 function lowestAlly(){return allies().slice().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]}
 function heroOf(ch){return G.party.find(h=>h.ch===ch)}
 function ownerOf(card){if(!isParty())return G.p;let ch=card.own||CARDS[card.id].ch;let h=ch&&ch!=='n'?heroOf(ch):null;return h||G.party.find(x=>!x.down)||G.party[0]}
-function downHero(h){if(h.down)return;h.down=true;h.hp=0;h.block=0;h.st={};floatTxt(h,'倒下了！','f-dmg');sfx('die');shake();setTimeout(()=>toast(`💀 <b>${h.name}</b> 倒下了！他的卡牌暫時無法打出。<br>可在營火休息、用復甦術或鳳凰羽毛救回。`),300)}
+function downHero(h){if(h.down)return;h.down=true;h.hp=0;h.block=0;h.st={};floatTxt(h,'倒下了！','f-dmg');sfx('die');setTimeout(()=>toast(`💀 <b>${h.name}</b> 倒下了！他的卡牌暫時無法打出。<br>可在營火休息、用復甦術或鳳凰羽毛救回。`),300)}
 function reviveHero(h,pct){if(!h||!h.down)return;h.down=false;h.hp=Math.max(1,Math.floor(h.maxHp*pct));h.block=0;h.st={};floatTxt(h,'復活！','f-heal');sfx('heal')}
 function pickHeroTarget(e){const al=allies();if(!al.length)return null;if(!isParty())return G.p;
   const tn=al.find(h=>h.st.taunt);if(tn)return tn;
@@ -1171,9 +1175,9 @@ function applyAll(k,n){alive().forEach(e=>apply(e,k,n))}
 function dmgCalc(src,tgt,base){if(src&&!src.isP){const m=(isParty()?G.dmgMul:1)*diffD().dmg*(1+.08*tier());if(m!==1)base=Math.round(base*m)}let d=base+(src?(src.st.str||0):0);if(src&&src.st.weak)d*=.75;if(tgt.st.vuln)d*=1.5;if(src&&src.isP&&C&&C.mod)d*=C.mod.dmgMul;d=Math.max(0,Math.floor(d));if(tgt.st.intan)d=Math.min(d,1);return d}
 function deal(tgt,d,src){
   if(!tgt||tgt.dead)return 0; if(tgt.st.intan)d=Math.min(d,1);
-  const b=(src&&src.isP&&C&&C.mod&&C.mod.pierce)?0:Math.min(tgt.block,d); tgt.block-=b; const un=d-b; tgt.hp-=un; tgt.hitAt=performance.now();
+  const b=(src&&src.isP&&C&&C.mod&&C.mod.pierce)?0:Math.min(tgt.block,d); tgt.block-=b; const un=d-b; tgt.hp-=un; if(un>0||!tgt.isP)tgt.hitAt=performance.now();
   if(un>=15)MFX.play(MFX.impact(document.getElementById('cr-'+tgt.uid),tgt.isP?'#ff5a4a':'#ffe9a0',un>=30?2:1));
-  if(un>0){if(typeof PFX!=='undefined')PFX.hit(tgt,un,src);floatTxt(tgt,'-'+un,'f-dmg');sfx(un>=18?'heavy':'hit');if(tgt.isP&&un>=10)shake()}else{floatTxt(tgt,'格擋','f-blk');sfx('block')}
+  if(un>0){if(typeof PFX!=='undefined')PFX.hit(tgt,un,src);floatTxt(tgt,'-'+un,'f-dmg');sfx(un>=18?'heavy':'hit');if(tgt.isP&&un>=10&&!isParty())shake()}else{floatTxt(tgt,'格擋','f-blk');sfx('block')}
   if(tgt.isP){if(tgt.hp<0)tgt.hp=0;if(src&&!src.isP&&!src.dead&&tgt.st.thorns)deal(src,tgt.st.thorns,null);if(tgt.hp<=0&&isParty())downHero(tgt)}
   else{if(tgt.hp<=0)die(tgt);else{if(tgt.def.hurt)tgt.def.hurt(tgt,un);checkBreak(tgt)}}
   return un;
@@ -1403,10 +1407,13 @@ function rollCards(kind){const a=[];const chs=isParty()?shuffle(G.chs.slice()):[
   const ex=towerCards('drop').filter(id=>chs.includes(CARDS[id].ch));if(ex.length&&Math.random()<(kind==='normal'?.5:1))a[rnd(0,2)]=pick(ex);return a}
 function towerCards(src){return Object.keys(CARDS).filter(id=>CARDS[id].tw===G.tower&&CARDS[id].src===src)}
 function randomRelic(){const have=owned();const mine=Object.keys(REL).filter(k=>REL[k].tw===G.tower&&!have.includes(k));if(mine.length&&Math.random()<.5)return pick(mine);const p=Object.keys(REL).filter(k=>REL[k].r==='c'&&!have.includes(k));return p.length?pick(p):null}
-function gainRelic(id){if(!id)return;const R=REL[id];let who='';
+let PICKNOTE='';
+// 當場生效、不佔裝備格的道具：記下實際效果給提示用
+function pickNote(R,r){return Array.isArray(r)?(r.length?'升級了 '+r.join('、'):'沒有可升級的牌'):R.d}
+function gainRelic(id){if(!id)return;const R=REL[id];let who='';PICKNOTE='';
   if(R.slot){const h=putGear(id);who=h?(isParty()?h.name+' 裝備了':'已裝備'):'放進背包'}
-  else if(R.pick){if(isParty()&&R.hero){const keep=G.p;G.p=G.party.slice().sort((a,b)=>a.maxHp-b.maxHp)[0];R.pick();who=G.p.name+' 獲得';G.p=keep}else R.pick()}
-  MFX.enqueue(MFX.strip(R.e+' '+R.n,'#ffd27a',who||'獲 得 道 具',{dur:1.6,y:.095}));sfx('relic')}
+  else if(R.pick){if(isParty()&&R.hero){const keep=G.p;G.p=G.party.slice().sort((a,b)=>a.maxHp-b.maxHp)[0];PICKNOTE=pickNote(R,R.pick());who=G.p.name+' 獲得';G.p=keep}else PICKNOTE=pickNote(R,R.pick())}
+  MFX.enqueue(MFX.strip(R.e+' '+R.n,'#ffd27a',PICKNOTE?(who?who+'：':'')+PICKNOTE:who||'獲 得 道 具',{dur:PICKNOTE?2.6:1.6,y:.095}));sfx('relic')}
 function gainRandomRelic(){const r=randomRelic();if(r)gainRelic(r);return r}
 function upRandom(type,n){const idx=shuffle(G.deck.map((c,i)=>i).filter(i=>canUp(G.deck[i])&&(!type||CARDS[G.deck[i].id].t===type))).slice(0,n);idx.forEach(i=>G.deck[i].up=true);return idx.map(i=>cardName(G.deck[i]))}
 function makeReward(kind){const items=[{t:'gold',v:kind==='boss'?rnd(95,105):kind==='elite'?rnd(25,35):rnd(10,20)}];
@@ -1474,9 +1481,9 @@ function eventHTML(){const E=EVENTS[G.ev.id];const opts=G.ev.res==null?E.opts():
 function evOpt(i){const o=EVENTS[G.ev.id].opts()[i];if(!o||o.dis)return;sfx('click');o.f(txt=>{G.ev.res=txt;render()})}
 
 // ================= 開場 / 結束 =================
-function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v3.8</p></div><div class="tspace"></div>
-  <div class="tbtns"><button class="btn big" onclick="SCR='charsel';render()">⚔️ 單人冒險</button><button class="btn big" onclick="PSEL=[];SCR='partysel';render()">👥 隊伍模式</button>${sv?`<button class="btn big" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
-  <div class="row" style="gap:8px"><button class="btn" onclick="showCodex()">📖 連招圖鑑</button><button class="btn" onclick="showHelp()">❓ 玩法說明</button></div></div></div>`}
+function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.2</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
+  <div class="tbtns"><button class="btn big" onclick="SCR='charsel';render()">⚔️ 單人冒險</button><button class="btn big" onclick="PSEL=[];SCR='partysel';render()">👥 隊伍模式</button>
+  <button class="btn big" onclick="showCodex()">📖 連招圖鑑</button><button class="btn big" onclick="showHelp()">❓ 玩法說明</button></div></div>`}
 function showHelp(){modal(`<div class="pmenu" style="max-width:440px;text-align:left"><h3 style="text-align:center">❓ 玩法說明</h3><div class="helpbox" style="opacity:1">🃏 點一下卡牌選取（卡牌會放大），再點敵人打出；或直接把卡牌<b>拖曳</b>到敵人身上。<br>不需要目標的卡牌：再點一次或往上拖曳即可打出。<br>手牌 6 張以上時會排成上下兩層。<br>點敵人可查看意圖與狀態。<br>✨ 同一回合依序打出特定卡牌會觸發<b>連招</b>，發金光的卡牌代表打出就能完成連招！<br>👥 <b>隊伍模式</b>：帶 2～3 名角色一起爬塔，共用牌組與能量，怪物更多更強！<br>穿越兩幕、擊敗首領即可登頂！<br>🏛️ 登頂後進入<b>塔廳</b>，可編輯牌組、更換裝備，再挑戰其他塔。<br>⚔️ 裝備分武器、防具、飾品，效果只作用在穿的人身上。<br>⚠️ 首領會預告<b>絕招</b>，看清楚應對方法。</div><div class="row" style="margin-top:10px"><button class="btn" onclick="closeModal()">知道了</button></div></div>`)}
 function charselHTML(){return`<div class="center"><h2>選擇你的角色</h2>${diffPicker()}<div class="chars">${Object.keys(CHARS).map(k=>{const c=CHARS[k];return`<div class="charc" onclick="newGame('${k}')"><div class="bigemo">${heroIcon(k)}</div><h3 style="margin:4px;color:${c.col}">${c.n}</h3><div style="font-size:13px;line-height:1.6">${c.desc}</div><p style="font-size:13px;margin:6px 0">❤️ ${c.hp}　${REL[c.relic].e} ${REL[c.relic].n}</p><div class="mech"><b>職業機制</b>${c.mech.map(m=>`<div>${m}</div>`).join('')}</div><button class="btn" style="margin-top:8px;width:100%">選擇${c.n}</button></div>`}).join('')}</div><button class="btn gray" onclick="SCR='title';render()">返回</button></div>`}
 let PSEL=[];
@@ -1554,10 +1561,10 @@ function spit(e){const L=e.eaten||[];e.eaten=[];L.forEach(c=>C.discard.push(c));
 
 // ================= v3.4 塔、塔廳、卡牌庫 =================
 const TOWERS={
- abyss:{n:'深淵塔',e:'🗼',col:'#ffd27a',d:'史萊姆王與腐化之冠盤踞的古老高塔。',acts:POOLS,intro:[['深淵入口','🗼'],['腐化深淵','👑']]},
- fire:{n:'火塔',e:'🌋',col:'#ff7a3a',d:'敵人帶著灼燒。專屬火系卡牌與裝備。',acts:FIRE_POOLS,intro:[['熔岩甬道','🌋'],['龍之巢穴','🐉']],music:{map:'fmap',combat:'fcombat',boss:'fboss'}},
- ice:{n:'冰塔',e:'🧊',col:'#7ad0ff',d:'厚甲與寒氣，冰寒讓你的牌變貴。專屬冰系卡牌與裝備。',acts:ICE_POOLS,intro:[['霜封迴廊','🐻‍❄️'],['冰晶王座','👸']],music:{map:'imap',combat:'icombat',boss:'iboss'}},
- poison:{n:'毒塔',e:'🍄',col:'#8ee06a',d:'劇毒與蟲群，怪物會召喚同伴。專屬毒系卡牌與裝備。',acts:POISON_POOLS,intro:[['腐沼洞窟','🐸'],['瘟疫巢穴','🦠']],music:{map:'pmap',combat:'pcombat',boss:'pboss'}},
+ abyss:{n:'淵獄王座',e:'🗼',col:'#ffd27a',d:'史萊姆王與腐化之冠盤踞的古老高塔。',acts:POOLS,intro:[['深淵入口','🗼'],['腐化深淵','👑']]},
+ fire:{n:'焚天龍塔',e:'🌋',col:'#ff7a3a',d:'敵人帶著灼燒。專屬火系卡牌與裝備。',acts:FIRE_POOLS,intro:[['熔岩甬道','🌋'],['龍之巢穴','🐉']],music:{map:'fmap',combat:'fcombat',boss:'fboss'}},
+ ice:{n:'寒獄冰宮',e:'🧊',col:'#7ad0ff',d:'厚甲與寒氣，冰寒讓你的牌變貴。專屬冰系卡牌與裝備。',acts:ICE_POOLS,intro:[['霜封迴廊','🐻‍❄️'],['冰晶王座','👸']],music:{map:'imap',combat:'icombat',boss:'iboss'}},
+ poison:{n:'腐骨毒淵',e:'🍄',col:'#8ee06a',d:'劇毒與蟲群，怪物會召喚同伴。專屬毒系卡牌與裝備。',acts:POISON_POOLS,intro:[['腐沼洞窟','🐸'],['瘟疫巢穴','🦠']],music:{map:'pmap',combat:'pcombat',boss:'pboss'}},
 };
 function tw(){return TOWERS[(G&&G.tower)||'abyss']}
 function pool(){return tw().acts[G.act]}
@@ -1773,6 +1780,9 @@ function render(){
   if(cur()){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
   try{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(err){}};
  tip.onclick=()=>tip.style.display='none'})();
+// 三顆鈕有頂列就排在頂列最右邊，沒有就放遊戲畫面右上角
+const SNDBAR=document.getElementById('sndbar'),_renderUI=render;
+render=function(){_renderUI.apply(this,arguments);(document.querySelector('#app .topbar')||document.getElementById('app')).appendChild(SNDBAR)};
 render();
 </script>
 <script>
