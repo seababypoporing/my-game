@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>深淵尖塔 v4.2</title>
+<title>深淵尖塔 v4.4</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{--cw:clamp(72px,18.5vw,116px)}
@@ -612,7 +612,7 @@ bloodlet:{n:'放血',c:0,t:'S',r:'c',ch:'w',art:'🩸',d:u=>`失去 3 點生命�
 quick:{n:'快斬',c:0,t:'A',tg:'e',r:'c',ch:'w',art:'💨',d:(u,h)=>`造成 ${h.d(u?6:4)} 點傷害。抽 1 張牌。`,f:(u,t)=>{atk(t,u?6:4);draw(1)}},
 warcry:{n:'戰吼',c:0,t:'S',r:'c',ch:'w',art:'📣',ex:true,d:u=>`抽 ${u?3:2} 張牌。`,f:u=>draw(u?3:2)},
 hold:{n:'堅守',c:1,t:'S',r:'c',ch:'w',art:'🧱',d:(u,h)=>`獲得 ${h.b(u?11:8)} 點格擋。抽 1 張牌。`,f:u=>{blk(u?11:8);draw(1)}},
-inflame:{n:'燃燒',c:1,t:'P',r:'u',ch:'w',art:'🔥',d:u=>`獲得 ${u?3:2} 點<k>力量</k>。`,f:u=>apply(G.p,'str',u?3:2)},
+inflame:{n:'燃燒',c:1,t:'P',r:'u',ch:'w',art:'🕯️',d:u=>`獲得 ${u?3:2} 點<k>力量</k>。`,f:u=>apply(G.p,'str',u?3:2)},
 metal:{n:'金屬化',c:1,t:'P',r:'u',ch:'w',art:'🔩',d:u=>`每回合結束時，獲得 ${u?4:3} 點格擋。`,f:u=>apply(G.p,'metal',u?4:3)},
 thornsP:{n:'荊棘甲',c:1,t:'P',r:'u',ch:'w',art:'🌵',d:u=>`每當你受到攻擊，對攻擊者造成 ${u?4:3} 點傷害。`,f:u=>apply(G.p,'thorns',u?4:3)},
 quake:{n:'震地',c:2,t:'A',r:'u',ch:'w',art:'🌋',d:(u,h)=>`對所有敵人造成 ${h.d(u?14:10)} 點傷害，並給予 1 層<k>易傷</k>。`,f:u=>{atkAll(u?14:10);applyAll('vuln',1)}},
@@ -623,14 +623,14 @@ vamp:{n:'嗜血斬',c:2,t:'A',tg:'e',r:'u',ch:'w',art:'🧛',ex:true,d:(u,h)=>`�
 rage:{n:'怒意',c:[1,0],t:'S',r:'u',ch:'w',art:'💢',ex:true,d:()=>`獲得 2 點能量。`,f:()=>gainE(2)},
 demon:{n:'惡魔形態',c:3,t:'P',r:'r',ch:'w',art:'😈',d:u=>`每回合開始時，獲得 ${u?3:2} 點<k>力量</k>。`,f:u=>apply(G.p,'demon',u?3:2)},
 limit:{n:'極限突破',c:1,t:'S',r:'r',ch:'w',art:'⚡',ex:[true,false],d:()=>`使你的<k>力量</k>加倍。`,f:()=>{const s=G.p.st.str||0;if(s>0)apply(G.p,'str',s)}},
-feed:{n:'斷頭斬',c:1,t:'A',tg:'e',r:'r',ch:'w',art:'🪓',ex:true,d:(u,h)=>`造成 ${h.d(u?12:10)} 點傷害。若擊殺敵人，永久提升 ${u?4:3} 點最大生命。`,f:(u,t)=>{atk(t,u?12:10);if(t.dead&&!t.splitDone){const v=u?4:3;G.p.maxHp+=v;G.p.hp+=v;floatTxt(G.p,'最大生命 +'+v,'f-heal')}}},
+feed:{n:'斷頭斬',c:1,t:'A',tg:'e',r:'r',ch:'w',art:'🪦',ex:true,d:(u,h)=>`造成 ${h.d(u?12:10)} 點傷害。若擊殺敵人，永久提升 ${u?4:3} 點最大生命。`,f:(u,t)=>{atk(t,u?12:10);if(t.dead&&!t.splitDone){const v=u?4:3;G.p.maxHp+=v;G.p.hp+=v;floatTxt(G.p,'最大生命 +'+v,'f-heal')}}},
 barricade:{n:'不動如山',c:[3,2],t:'P',r:'r',ch:'w',art:'🏰',d:()=>`格擋不再於回合開始時消失。`,f:()=>apply(G.p,'barricade',1)},
 imperv:{n:'無懈可擊',c:2,t:'S',r:'r',ch:'w',art:'💠',ex:true,d:(u,h)=>`獲得 ${h.b(u?40:30)} 點格擋。`,f:u=>blk(u?40:30)},
 reaper:{n:'收割',c:2,t:'A',r:'r',ch:'w',art:'💀',ex:true,d:(u,h)=>`對所有敵人造成 ${h.d(u?5:4)} 點傷害。回復等同未被格擋傷害的生命。`,f:u=>heal(G.p,atkAll(u?5:4))},
 // ---- 影刃 ----
-strike_a:{n:'打擊',c:1,t:'A',tg:'e',r:'b',ch:'a',art:'🗡️',d:(u,h)=>`造成 ${h.d(u?9:6)} 點傷害。`,f:(u,t)=>atk(t,u?9:6)},
+strike_a:{n:'打擊',c:1,t:'A',tg:'e',r:'b',ch:'a',art:'<svg viewBox="-24 -24 48 48" width="1.15em" height="1.15em" style="vertical-align:middle"><g transform="rotate(18)" stroke="#2b3038" stroke-width="1.6" stroke-linejoin="round"><path d="M0-22 5-6 22 0 5 6 0 22-5 6-22 0-5-6Z" fill="#c9d1db"/><path d="M0-22V0L-5-6ZM22 0H0L5-6ZM0 22V0L5 6ZM-22 0H0L-5 6Z" fill="#7d8794" stroke="none"/><circle r="5" fill="#2e8f5a"/><circle r="2" fill="#14181d"/></g></svg>',d:(u,h)=>`造成 ${h.d(u?9:6)} 點傷害。`,f:(u,t)=>atk(t,u?9:6)},
 defend_a:{n:'防禦',c:1,t:'S',r:'b',ch:'a',art:'🌑',d:(u,h)=>`獲得 ${h.b(u?8:5)} 點格擋。`,f:u=>blk(u?8:5)},
-neutral:{n:'中和',c:0,t:'A',tg:'e',r:'b',ch:'a',art:'🔪',d:(u,h)=>`造成 ${h.d(u?4:3)} 點傷害。給予 ${u?2:1} 層<k>虛弱</k>。`,f:(u,t)=>{atk(t,u?4:3);apply(t,'weak',u?2:1)}},
+neutral:{n:'中和',c:0,t:'A',tg:'e',r:'b',ch:'a',art:'⚖️',d:(u,h)=>`造成 ${h.d(u?4:3)} 點傷害。給予 ${u?2:1} 層<k>虛弱</k>。`,f:(u,t)=>{atk(t,u?4:3);apply(t,'weak',u?2:1)}},
 survivor:{n:'閃身',c:1,t:'S',r:'b',ch:'a',art:'🌪️',d:(u,h)=>`獲得 ${h.b(u?11:8)} 點格擋。抽 1 張牌。`,f:u=>{blk(u?11:8);draw(1)}},
 venom:{n:'淬毒',c:1,t:'S',tg:'e',r:'c',ch:'a',art:'🧪',d:u=>`給予 ${u?7:5} 層<k>中毒</k>。`,f:(u,t)=>apply(t,'poison',u?7:5)},
 bdance:{n:'刀刃之舞',c:1,t:'S',r:'c',ch:'a',art:'🎴',d:u=>`將 ${u?4:3} 張<k>刀刃</k>加入手牌。`,f:u=>addCards('shiv',u?4:3,'hand')},
@@ -638,7 +638,7 @@ backflip:{n:'後空翻',c:1,t:'S',r:'c',ch:'a',art:'🤸',d:(u,h)=>`獲得 ${h.b
 pierce:{n:'穿刺',c:1,t:'A',tg:'e',r:'c',ch:'a',art:'📍',d:(u,h)=>`造成 ${h.d(u?10:7)} 點傷害。抽 1 張牌。`,f:(u,t)=>{atk(t,u?10:7);draw(1)}},
 plot:{n:'預謀',c:0,t:'S',r:'c',ch:'a',art:'📜',ex:true,d:u=>`抽 ${u?3:2} 張牌。`,f:u=>draw(u?3:2)},
 sting:{n:'毒刺',c:1,t:'A',tg:'e',r:'c',ch:'a',art:'🦂',d:(u,h)=>`造成 ${h.d(u?8:6)} 點傷害。給予 ${u?4:3} 層<k>中毒</k>。`,f:(u,t)=>{atk(t,u?8:6);apply(t,'poison',u?4:3)}},
-smoke:{n:'煙霧彈',c:1,t:'S',r:'c',ch:'a',art:'💨',d:(u,h)=>`獲得 ${h.b(u?9:6)} 點格擋。給予所有敵人 1 層<k>虛弱</k>。`,f:u=>{blk(u?9:6);applyAll('weak',1)}},
+smoke:{n:'煙霧彈',c:1,t:'S',r:'c',ch:'a',art:'💣',d:(u,h)=>`獲得 ${h.b(u?9:6)} 點格擋。給予所有敵人 1 層<k>虛弱</k>。`,f:u=>{blk(u?9:6);applyAll('weak',1)}},
 flurry:{n:'疾風連斬',c:2,t:'A',r:'c',ch:'a',art:'🌬️',d:(u,h)=>`對所有敵人造成 ${h.d(u?6:4)} 點傷害兩次。`,f:u=>atkAll(u?6:4,2)},
 catalyst:{n:'催化劑',c:1,t:'S',tg:'e',r:'u',ch:'a',art:'⚗️',ex:true,d:u=>`使敵人的<k>中毒</k>層數${u?'變為三倍':'加倍'}。`,f:(u,t)=>{const p=t.st.poison||0;if(p)apply(t,'poison',p*((u?2:1)+((C.mod&&C.mod.catBonus)||0)))}},
 envenom:{n:'淬毒刀鋒',c:[2,1],t:'P',r:'u',ch:'a',art:'🐍',d:()=>`每當攻擊造成未被格擋的傷害，給予 1 層<k>中毒</k>。`,f:()=>apply(G.p,'envenom',1)},
@@ -647,28 +647,28 @@ footwork:{n:'靈巧步伐',c:1,t:'P',r:'u',ch:'a',art:'👣',d:u=>`獲得 ${u?3:
 riddle:{n:'連環刺',c:1,t:'A',tg:'e',r:'u',ch:'a',art:'🎯',d:(u,h)=>`造成 ${h.d(u?4:3)} 點傷害三次。`,f:(u,t)=>atk(t,u?4:3,3)},
 fumes:{n:'毒霧瀰漫',c:1,t:'P',r:'u',ch:'a',art:'🌫️',d:u=>`每回合開始時，給予所有敵人 ${u?3:2} 層<k>中毒</k>。`,f:u=>apply(G.p,'fumes',u?3:2)},
 cloud:{n:'毒霧彈',c:2,t:'S',r:'u',ch:'a',art:'☁️',d:u=>`給予所有敵人 ${u?7:5} 層<k>中毒</k>。`,f:u=>applyAll('poison',u?7:5)},
-dodge:{n:'翻滾閃避',c:1,t:'S',r:'u',ch:'a',art:'🌀',d:(u,h)=>`獲得 ${h.b(u?12:9)} 點格擋。將 1 張<k>刀刃</k>加入手牌。`,f:u=>{blk(u?12:9);addCards('shiv',1,'hand')}},
-accuracy:{n:'精準',c:1,t:'P',r:'r',ch:'a',art:'🎯',d:u=>`<k>刀刃</k>額外造成 ${u?6:4} 點傷害。`,f:u=>apply(G.p,'accuracy',u?6:4)},
-backstab:{n:'背刺',c:0,t:'A',tg:'e',r:'r',ch:'a',art:'🗡️',ex:true,d:(u,h)=>`造成 ${h.d(u?15:11)} 點傷害。`,f:(u,t)=>atk(t,u?15:11)},
+dodge:{n:'翻滾閃避',c:1,t:'S',r:'u',ch:'a',art:'🔄',d:(u,h)=>`獲得 ${h.b(u?12:9)} 點格擋。將 1 張<k>刀刃</k>加入手牌。`,f:u=>{blk(u?12:9);addCards('shiv',1,'hand')}},
+accuracy:{n:'精準',c:1,t:'P',r:'r',ch:'a',art:'👁️',d:u=>`<k>刀刃</k>額外造成 ${u?6:4} 點傷害。`,f:u=>apply(G.p,'accuracy',u?6:4)},
+backstab:{n:'背刺',c:0,t:'A',tg:'e',r:'r',ch:'a',art:'🌘',ex:true,d:(u,h)=>`造成 ${h.d(u?15:11)} 點傷害。`,f:(u,t)=>atk(t,u?15:11)},
 adren:{n:'腎上腺素',c:0,t:'S',r:'r',ch:'a',art:'💉',ex:true,d:u=>`獲得 ${u?2:1} 點能量。抽 2 張牌。`,f:u=>{gainE(u?2:1);draw(2)}},
 wraith:{n:'幽影化',c:[2,1],t:'S',r:'r',ch:'a',art:'👻',ex:true,d:()=>`獲得 1 層<k>無形</k>：直到你下回合開始前，受到的每次傷害降為 1。`,f:()=>apply(G.p,'intan',1)},
 storm:{n:'千刃風暴',c:[2,1],t:'S',r:'r',ch:'a',art:'⛈️',d:()=>`將 5 張<k>刀刃</k>加入手牌。`,f:()=>addCards('shiv',5,'hand')},
-detonate:{n:'引爆',c:1,t:'S',tg:'e',r:'r',ch:'a',art:'💥',ex:[true,false],d:()=>`立即觸發敵人的<k>中毒</k>效果 2 次（不減少層數）。`,f:(u,t)=>{const n=2+((C.mod&&C.mod.extraDet)||0);for(let i=0;i<n;i++)if(!t.dead)loseHp(t,t.st.poison||0)}},
+detonate:{n:'引爆',c:1,t:'S',tg:'e',r:'r',ch:'a',art:'⏰',ex:[true,false],d:()=>`立即觸發敵人的<k>中毒</k>效果 2 次（不減少層數）。`,f:(u,t)=>{const n=2+((C.mod&&C.mod.extraDet)||0);for(let i=0;i<n;i++)if(!t.dead)loseHp(t,t.st.poison||0)}},
 // ---- 魔女 ----
 strike_m:{n:'魔杖敲擊',c:1,t:'A',tg:'e',r:'b',ch:'m',art:'🪄',d:(u,h)=>`造成 ${h.d(u?9:6)} 點傷害。`,f:(u,t)=>atk(t,u?9:6)},
 defend_m:{n:'魔法屏障',c:1,t:'S',r:'b',ch:'m',art:'🔮',d:(u,h)=>`獲得 ${h.b(u?8:5)} 點格擋。`,f:u=>blk(u?8:5)},
 fireball:{n:'火球術',c:1,t:'A',tg:'e',r:'b',ch:'m',art:'🔥',d:(u,h)=>`造成 ${h.d(u?9:7)} 點傷害。給予 ${u?3:2} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,u?9:7);apply(t,'burn',u?3:2)}},
 icebolt:{n:'冰錐術',c:1,t:'A',tg:'e',r:'b',ch:'m',art:'🧊',d:(u,h)=>`造成 ${h.d(u?7:5)} 點傷害。給予 ${u?2:1} 層<k>凍結</k>。`,f:(u,t)=>{atk(t,u?7:5);apply(t,'frz',u?2:1)}},
 firearrow:{n:'火焰箭',c:0,t:'A',tg:'e',r:'c',ch:'m',art:'🏹',d:(u,h)=>`造成 ${h.d(3)} 點傷害。給予 ${u?4:3} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,3);apply(t,'burn',u?4:3)}},
-flamestorm:{n:'烈焰風暴',c:2,t:'A',r:'c',ch:'m',art:'🌋',d:(u,h)=>`對所有敵人造成 ${h.d(u?8:6)} 點傷害，並給予 ${u?4:3} 層<k>灼燒</k>。`,f:u=>{atkAll(u?8:6);applyAll('burn',u?4:3)}},
+flamestorm:{n:'烈焰風暴',c:2,t:'A',r:'c',ch:'m',art:'🌇',d:(u,h)=>`對所有敵人造成 ${h.d(u?8:6)} 點傷害，並給予 ${u?4:3} 層<k>灼燒</k>。`,f:u=>{atkAll(u?8:6);applyAll('burn',u?4:3)}},
 frostnova:{n:'冰霜新星',c:1,t:'S',r:'c',ch:'m',art:'❄️',d:(u,h)=>`獲得 ${h.b(u?9:6)} 點格擋。給予所有敵人 1 層<k>凍結</k>。`,f:u=>{blk(u?9:6);applyAll('frz',1)}},
 iceshield:{n:'冰晶護盾',c:1,t:'S',r:'c',ch:'m',art:'💎',d:(u,h)=>`獲得 ${h.b(u?12:9)} 點格擋。`,f:u=>blk(u?12:9)},
-chainlt:{n:'閃電鏈',c:1,t:'A',r:'c',ch:'m',art:'⚡',d:(u,h)=>`對隨機敵人造成 ${h.d(u?4:3)} 點傷害 3 次。`,f:u=>{for(let i=0;i<3;i++){const t=randAlive();if(t)atk(t,u?4:3)}}},
-manasurge:{n:'魔力湧動',c:0,t:'S',r:'c',ch:'m',art:'🌀',ex:true,d:u=>`抽 ${u?3:2} 張牌。`,f:u=>draw(u?3:2)},
+chainlt:{n:'閃電鏈',c:1,t:'A',r:'c',ch:'m',art:'🔗',d:(u,h)=>`對隨機敵人造成 ${h.d(u?4:3)} 點傷害 3 次。`,f:u=>{for(let i=0;i<3;i++){const t=randAlive();if(t)atk(t,u?4:3)}}},
+manasurge:{n:'魔力湧動',c:0,t:'S',r:'c',ch:'m',art:'💧',ex:true,d:u=>`抽 ${u?3:2} 張牌。`,f:u=>draw(u?3:2)},
 arcane:{n:'奧術飛彈',c:1,t:'A',tg:'e',r:'c',ch:'m',art:'✨',d:(u,h)=>`造成 ${h.d(u?5:4)} 點傷害兩次。抽 1 張牌。`,f:(u,t)=>{atk(t,u?5:4,2);draw(1)}},
 ignite:{n:'引燃',c:1,t:'S',tg:'e',r:'u',ch:'m',art:'💥',ex:true,d:u=>`使敵人的<k>灼燒</k>層數${u?'變為三倍':'加倍'}。`,f:(u,t)=>{const b=t.st.burn||0;if(b)apply(t,'burn',b*(u?2:1))}},
 blizzard:{n:'暴風雪',c:2,t:'S',r:'u',ch:'m',art:'🌨️',d:(u,h)=>`獲得 ${h.b(8)} 點格擋。給予所有敵人 ${u?3:2} 層<k>凍結</k>。`,f:u=>{blk(8);applyAll('frz',u?3:2)}},
-shatter:{n:'碎冰擊',c:1,t:'A',tg:'e',r:'u',ch:'m',art:'🔨',d:(u,h)=>`造成 ${h.d(6)} 點傷害，敵人每有 1 層<k>凍結</k>額外 +${u?6:4}（消耗凍結）。`,f:(u,t)=>{const k=t.st.frz||0;if(k)delete t.st.frz;atk(t,6+k*(u?6:4))}},
+shatter:{n:'碎冰擊',c:1,t:'A',tg:'e',r:'u',ch:'m',art:'⛏️',d:(u,h)=>`造成 ${h.d(6)} 點傷害，敵人每有 1 層<k>凍結</k>額外 +${u?6:4}（消耗凍結）。`,f:(u,t)=>{const k=t.st.frz||0;if(k)delete t.st.frz;atk(t,6+k*(u?6:4))}},
 affinity:{n:'元素親和',c:1,t:'P',r:'u',ch:'m',art:'🌈',d:u=>`每回合開始時，給予所有敵人 ${u?2:1} 層<k>灼燒</k>；每 2 回合再給予 1 層<k>凍結</k>。`,f:u=>apply(G.p,'affinity',u?2:1)},
 insight:{n:'奧術智慧',c:[1,0],t:'P',r:'u',ch:'m',art:'📘',d:()=>`每回合開始時多抽 1 張牌。`,f:()=>apply(G.p,'insight',1)},
 thunder:{n:'雷暴',c:'X',t:'A',r:'u',ch:'m',art:'🌩️',d:(u,h)=>`對隨機敵人造成 ${h.d(u?7:5)} 點傷害 X×2 次。`,f:(u,t,x)=>{for(let i=0;i<x*2;i++){const e=randAlive();if(e)atk(e,u?7:5)}}},
@@ -679,69 +679,69 @@ zero:{n:'絕對零度',c:[2,1],t:'S',r:'r',ch:'m',art:'🥶',ex:true,d:()=>`<k>�
 amp:{n:'元素增幅',c:[2,1],t:'P',r:'r',ch:'m',art:'🔯',d:()=>`每次給予<k>灼燒</k>或<k>凍結</k>時，額外 +1 層。`,f:()=>apply(G.p,'amp',1)},
 burst:{n:'魔力爆發',c:0,t:'S',r:'r',ch:'m',art:'💫',ex:true,d:u=>`獲得 ${u?3:2} 點能量。`,f:u=>gainE(u?3:2)},
 // ---- 起手 / 終結 ----
-guardst:{n:'舉盾架勢',c:1,t:'S',r:'c',ch:'w',kw:'st',art:'🛡️',d:(u,h)=>`<k>起手</k>。獲得 ${h.b(u?8:5)} 點格擋。獲得 1 層<k>架勢</k>。`,f:u=>{blk(u?8:5);addStance(1)}},
+guardst:{n:'舉盾架勢',c:1,t:'S',r:'c',ch:'w',kw:'st',art:'🚧',d:(u,h)=>`<k>起手</k>。獲得 ${h.b(u?8:5)} 點格擋。獲得 1 層<k>架勢</k>。`,f:u=>{blk(u?8:5);addStance(1)}},
 chargest:{n:'衝鋒',c:0,t:'A',tg:'e',r:'u',ch:'w',kw:'st',art:'🐎',d:(u,h)=>`<k>起手</k>。造成 ${h.d(u?6:4)} 點傷害。獲得 1 層<k>架勢</k>。`,f:(u,t)=>{atk(t,u?6:4);addStance(1)}},
-ram:{n:'破城槌',c:2,t:'A',tg:'e',r:'u',ch:'w',kw:'fn',art:'🏹',d:(u,h)=>`<k>終結</k>。造成 ${h.d(8)} 點傷害，每層<k>架勢</k>額外 +${u?8:6}${h.inC?`（目前 ${h.stc} 層）`:''}。`,f:(u,t)=>{const k=useStance();atk(t,8+k*(u?8:6))}},
+ram:{n:'破城槌',c:2,t:'A',tg:'e',r:'u',ch:'w',kw:'fn',art:'🪵',d:(u,h)=>`<k>終結</k>。造成 ${h.d(8)} 點傷害，每層<k>架勢</k>額外 +${u?8:6}${h.inC?`（目前 ${h.stc} 層）`:''}。`,f:(u,t)=>{const k=useStance();atk(t,8+k*(u?8:6))}},
 warroar:{n:'不屈怒吼',c:1,t:'S',r:'r',ch:'w',kw:'fn',art:'🦁',d:(u,h)=>`<k>終結</k>。每層<k>架勢</k>獲得 1 點<k>力量</k>${u?'，並抽 1 張牌':''}${h.inC?`（目前 ${h.stc} 層）`:''}。`,f:u=>{const k=useStance();if(k)apply(G.p,'str',k);if(u)draw(1)}},
 shclone:{n:'影分身',c:1,t:'S',r:'c',ch:'a',kw:'st',art:'👥',d:u=>`<k>起手</k>。將 ${u?2:1} 張<k>刀刃</k>加入手牌。獲得 1 層<k>架勢</k>。`,f:u=>{addCards('shiv',u?2:1,'hand');addStance(1)}},
-markprey:{n:'標記獵物',c:0,t:'S',tg:'e',r:'u',ch:'a',kw:'st',art:'🎯',d:u=>`<k>起手</k>。給予 ${u?3:2} 層<k>中毒</k>。獲得 1 層<k>架勢</k>。`,f:(u,t)=>{apply(t,'poison',u?3:2);addStance(1)}},
-bladeone:{n:'千刃歸一',c:1,t:'S',r:'u',ch:'a',kw:'fn',art:'🗡️',d:(u,h)=>`<k>終結</k>。每層<k>架勢</k>將 ${u?3:2} 張<k>刀刃</k>加入手牌${h.inC?`（目前 ${h.stc} 層）`:''}。`,f:u=>{const k=useStance();addCards('shiv',k*(u?3:2),'hand')}},
+markprey:{n:'標記獵物',c:0,t:'S',tg:'e',r:'u',ch:'a',kw:'st',art:'🏷️',d:u=>`<k>起手</k>。給予 ${u?3:2} 層<k>中毒</k>。獲得 1 層<k>架勢</k>。`,f:(u,t)=>{apply(t,'poison',u?3:2);addStance(1)}},
+bladeone:{n:'千刃歸一',c:1,t:'S',r:'u',ch:'a',kw:'fn',art:'🌟',d:(u,h)=>`<k>終結</k>。每層<k>架勢</k>將 ${u?3:2} 張<k>刀刃</k>加入手牌${h.inC?`（目前 ${h.stc} 層）`:''}。`,f:u=>{const k=useStance();addCards('shiv',k*(u?3:2),'hand')}},
 deathblow:{n:'致命一擊',c:2,t:'A',tg:'e',r:'r',ch:'a',kw:'fn',art:'☠️',d:(u,h)=>`<k>終結</k>。造成 ${h.d(10)} 點傷害，每層<k>架勢</k>額外 +${u?11:8}${h.inC?`（目前 ${h.stc} 層）`:''}。`,f:(u,t)=>{const k=useStance();atk(t,10+k*(u?11:8))}},
 // ---- 隊伍專屬（只在隊伍模式出現） ----
 provoke:{n:'挑釁',c:1,t:'S',r:'c',ch:'w',pk:1,art:'😤',d:(u,h)=>`獲得 ${h.b(u?9:6)} 點格擋。獲得<k>嘲諷</k>：敵人的單體攻擊都打向你。`,f:u=>{blk(u?9:6);apply(G.p,'taunt',1)}},
-cover:{n:'掩護',c:1,t:'S',r:'u',ch:'w',pk:1,art:'🛡️',d:u=>`所有隊友獲得 ${u?8:5} 點格擋。`,f:u=>allies().forEach(h=>blk(u?8:5,h))},
+cover:{n:'掩護',c:1,t:'S',r:'u',ch:'w',pk:1,art:'☂️',d:u=>`所有隊友獲得 ${u?8:5} 點格擋。`,f:u=>allies().forEach(h=>blk(u?8:5,h))},
 banner:{n:'戰旗高舉',c:2,t:'S',r:'r',ch:'w',pk:1,art:'🚩',ex:true,d:u=>`所有隊友獲得 ${u?3:2} 點<k>力量</k>。`,f:u=>allies().forEach(h=>apply(h,'str',u?3:2))},
 assist:{n:'暗中協助',c:0,t:'S',r:'c',ch:'a',pk:1,art:'🤝',d:u=>`血量最低的隊友獲得 ${u?7:4} 點格擋。抽 1 張牌。`,f:u=>{const h=lowestAlly();if(h)blk(u?7:4,h);draw(1)}},
 expose:{n:'弱點標記',c:1,t:'S',tg:'e',r:'u',ch:'a',pk:1,art:'🔍',d:u=>`給予 ${u?3:2} 層<k>易傷</k>。抽 1 張牌。`,f:(u,t)=>{apply(t,'vuln',u?3:2);draw(1)}},
-veil:{n:'暗影帷幕',c:[2,1],t:'S',r:'r',ch:'a',pk:1,art:'🌫️',ex:true,d:()=>`所有隊友獲得 1 層<k>無形</k>。`,f:()=>allies().forEach(h=>apply(h,'intan',1))},
+veil:{n:'暗影帷幕',c:[2,1],t:'S',r:'r',ch:'a',pk:1,art:'🌃',ex:true,d:()=>`所有隊友獲得 1 層<k>無形</k>。`,f:()=>allies().forEach(h=>apply(h,'intan',1))},
 healall:{n:'治癒之光',c:1,t:'S',r:'c',ch:'m',pk:1,art:'💖',ex:true,d:u=>`所有隊友回復 ${u?7:5} 點生命。`,f:u=>allies().forEach(h=>heal(h,u?7:5))},
 manashare:{n:'魔力共享',c:0,t:'S',r:'u',ch:'m',pk:1,art:'🔷',ex:true,d:u=>`獲得 ${u?2:1} 點能量。抽 1 張牌。`,f:u=>{gainE(u?2:1);draw(1)}},
 revive:{n:'復甦術',c:2,t:'S',r:'r',ch:'m',pk:1,art:'🕊️',ex:true,d:u=>`復活所有倒下的隊友，回復 ${u?50:30}% 生命。沒有倒下的隊友時，全隊回復 6 點生命。`,f:u=>{const dn=G.party.filter(h=>h.down);if(dn.length)dn.forEach(h=>reviveHero(h,u?.5:.3));else allies().forEach(h=>heal(h,6))}},
 // ---- 毒塔專屬 ----
 ironlung:{n:'鐵肺',c:1,t:'S',r:'u',ch:'w',tw:'poison',src:'drop',art:'🫁',d:(u,h)=>`清除自己的<k>中毒</k>。獲得 4 點格擋，每清除 1 層再 +${u?3:2}。`,f:u=>{const p=G.p.st.poison||0;delete G.p.st.poison;blk(4+p*(u?3:2))}},
-toxicaxe:{n:'毒斧',c:1,t:'A',tg:'e',r:'u',ch:'w',tw:'poison',src:'drop',art:'🪓',d:(u,h)=>`造成 ${h.d(u?12:9)} 點傷害。給予 ${u?6:4} 層<k>中毒</k>。`,f:(u,t)=>{atk(t,u?12:9);apply(t,'poison',u?6:4)}},
-rotfury:{n:'腐蝕狂怒',c:1,t:'S',r:'r',ch:'w',tw:'poison',src:'shop',art:'😤',ex:true,d:u=>`每有一名中毒的敵人，獲得 1 點<k>力量</k>${u?'。抽 1 張牌':''}。`,f:u=>{const n=alive().filter(e=>e.st.poison).length;if(n)apply(G.p,'str',n);if(u)draw(1)}},
-plaguehammer:{n:'瘟疫重錘',c:2,t:'A',tg:'e',r:'r',ch:'w',tw:'poison',src:'shop',art:'🔨',d:(u,h)=>`造成 ${h.d(u?20:16)} 點傷害。給予 ${u?9:6} 層<k>中毒</k>。`,f:(u,t)=>{atk(t,u?20:16);apply(t,'poison',u?9:6)}},
-venomcloud:{n:'劇毒雲',c:1,t:'S',r:'u',ch:'a',tw:'poison',src:'drop',art:'☁️',d:u=>`給予所有敵人 ${u?6:4} 層<k>中毒</k>。`,f:u=>applyAll('poison',u?6:4)},
+toxicaxe:{n:'毒斧',c:1,t:'A',tg:'e',r:'u',ch:'w',tw:'poison',src:'drop',art:'🤢',d:(u,h)=>`造成 ${h.d(u?12:9)} 點傷害。給予 ${u?6:4} 層<k>中毒</k>。`,f:(u,t)=>{atk(t,u?12:9);apply(t,'poison',u?6:4)}},
+rotfury:{n:'腐蝕狂怒',c:1,t:'S',r:'r',ch:'w',tw:'poison',src:'shop',art:'👹',ex:true,d:u=>`每有一名中毒的敵人，獲得 1 點<k>力量</k>${u?'。抽 1 張牌':''}。`,f:u=>{const n=alive().filter(e=>e.st.poison).length;if(n)apply(G.p,'str',n);if(u)draw(1)}},
+plaguehammer:{n:'瘟疫重錘',c:2,t:'A',tg:'e',r:'r',ch:'w',tw:'poison',src:'shop',art:'🦠',d:(u,h)=>`造成 ${h.d(u?20:16)} 點傷害。給予 ${u?9:6} 層<k>中毒</k>。`,f:(u,t)=>{atk(t,u?20:16);apply(t,'poison',u?9:6)}},
+venomcloud:{n:'劇毒雲',c:1,t:'S',r:'u',ch:'a',tw:'poison',src:'drop',art:'🤮',d:u=>`給予所有敵人 ${u?6:4} 層<k>中毒</k>。`,f:u=>applyAll('poison',u?6:4)},
 needles:{n:'毒針雨',c:1,t:'A',r:'u',ch:'a',tw:'poison',src:'drop',art:'📌',d:(u,h)=>`對隨機敵人造成 ${h.d(3)} 點傷害並給予 1 層<k>中毒</k>，共 ${u?5:4} 次。`,f:u=>{for(let i=0;i<(u?5:4);i++){const t=randAlive();if(!t)break;atk(t,3);if(!t.dead)apply(t,'poison',1)}}},
-toxinburst:{n:'毒爆',c:1,t:'A',tg:'e',r:'r',ch:'a',tw:'poison',src:'shop',art:'💥',d:u=>`造成等同目標<k>中毒</k>層數${u?' ×1.5':''}的傷害。`,f:(u,t)=>atk(t,Math.floor((t.st.poison||0)*(u?1.5:1)))},
-antidote:{n:'解毒術',c:0,t:'S',r:'r',ch:'a',tw:'poison',src:'shop',art:'💉',ex:true,d:u=>`清除全隊的<k>中毒</k>。抽 ${u?2:1} 張牌。`,f:u=>{allies().forEach(h=>delete h.st.poison);draw(u?2:1)}},
-purify:{n:'淨化之光',c:1,t:'S',r:'u',ch:'m',tw:'poison',src:'drop',art:'✨',ex:true,d:u=>`清除全隊的<k>中毒</k>，並回復 ${u?6:4} 點生命。`,f:u=>allies().forEach(h=>{delete h.st.poison;heal(h,u?6:4)})},
+toxinburst:{n:'毒爆',c:1,t:'A',tg:'e',r:'r',ch:'a',tw:'poison',src:'shop',art:'🍄',d:u=>`造成等同目標<k>中毒</k>層數${u?' ×1.5':''}的傷害。`,f:(u,t)=>atk(t,Math.floor((t.st.poison||0)*(u?1.5:1)))},
+antidote:{n:'解毒術',c:0,t:'S',r:'r',ch:'a',tw:'poison',src:'shop',art:'💊',ex:true,d:u=>`清除全隊的<k>中毒</k>。抽 ${u?2:1} 張牌。`,f:u=>{allies().forEach(h=>delete h.st.poison);draw(u?2:1)}},
+purify:{n:'淨化之光',c:1,t:'S',r:'u',ch:'m',tw:'poison',src:'drop',art:'🌅',ex:true,d:u=>`清除全隊的<k>中毒</k>，並回復 ${u?6:4} 點生命。`,f:u=>allies().forEach(h=>{delete h.st.poison;heal(h,u?6:4)})},
 acidrain:{n:'酸雨',c:2,t:'A',r:'u',ch:'m',tw:'poison',src:'drop',art:'🌧️',d:(u,h)=>`對所有敵人造成 ${h.d(u?11:8)} 點傷害。給予 ${u?4:3} 層<k>中毒</k>。`,f:u=>{atkAll(u?11:8);applyAll('poison',u?4:3)}},
 witchbrew:{n:'魔女藥湯',c:[1,0],t:'S',r:'r',ch:'m',tw:'poison',src:'shop',art:'🍵',ex:true,d:()=>`獲得一瓶隨機藥水。`,f:()=>{if(!givePotion(pick(potKeys())))toast('藥水欄已滿')}},
-plaguespell:{n:'瘟疫咒',c:[2,1],t:'P',r:'r',ch:'m',tw:'poison',src:'shop',art:'📿',d:()=>`每回合開始時，給予所有敵人 3 層<k>中毒</k>。`,f:()=>apply(G.p,'fumes',3)},
+plaguespell:{n:'瘟疫咒',c:[2,1],t:'P',r:'r',ch:'m',tw:'poison',src:'shop',art:'🐀',d:()=>`每回合開始時，給予所有敵人 3 層<k>中毒</k>。`,f:()=>apply(G.p,'fumes',3)},
 // ---- 冰塔專屬 ----
-glacierwall:{n:'冰川壁',c:1,t:'S',r:'u',ch:'w',tw:'ice',src:'drop',art:'🧱',d:(u,h)=>`獲得 ${h.b(u?16:12)} 點格擋。清除自己的<k>冰寒</k>。`,f:u=>{blk(u?16:12);delete G.p.st.chill}},
-frostcleave:{n:'霜斬',c:1,t:'A',r:'u',ch:'w',tw:'ice',src:'drop',art:'🪓',d:(u,h)=>`對所有敵人造成 ${h.d(u?10:7)} 點傷害。給予 ${u?2:1} 層<k>凍結</k>。`,f:u=>{atkAll(u?10:7);applyAll('frz',u?2:1)}},
-icefortress:{n:'冰封要塞',c:[3,2],t:'P',r:'r',ch:'w',tw:'ice',src:'shop',art:'🏯',d:()=>`格擋不會在回合開始時消失。`,f:()=>apply(G.p,'barricade',1)},
-shatterblow:{n:'碎冰重擊',c:2,t:'A',tg:'e',r:'r',ch:'w',tw:'ice',src:'shop',art:'🔨',d:(u,h)=>`造成 ${h.d(u?14:10)} 點傷害。目標有<k>凍結</k>或被冰封時，傷害加倍。`,f:(u,t)=>{const x=(t.st.frz||(t.move&&t.move.k==='frozen'))?2:1;atk(t,(u?14:10)*x)}},
-icedagger:{n:'冰刃',c:1,t:'A',tg:'e',r:'u',ch:'a',tw:'ice',src:'drop',art:'🔪',d:(u,h)=>`造成 ${h.d(u?4:3)} 點傷害三次。給予 1 層<k>凍結</k>。`,f:(u,t)=>{atk(t,u?4:3,3);apply(t,'frz',1)}},
-frostmist:{n:'寒霧',c:1,t:'S',r:'u',ch:'a',tw:'ice',src:'drop',art:'🌫️',d:(u,h)=>`獲得 ${h.b(u?9:6)} 點格擋。給予所有敵人 ${u?2:1} 層<k>凍結</k>。`,f:u=>{blk(u?9:6);applyAll('frz',u?2:1)}},
-coldsnap:{n:'瞬凍',c:0,t:'S',tg:'e',r:'r',ch:'a',tw:'ice',src:'shop',art:'💠',ex:true,d:u=>`給予 ${u?3:2} 層<k>凍結</k>。抽 1 張牌。`,f:(u,t)=>{apply(t,'frz',u?3:2);draw(1)}},
+glacierwall:{n:'冰川壁',c:1,t:'S',r:'u',ch:'w',tw:'ice',src:'drop',art:'⛰️',d:(u,h)=>`獲得 ${h.b(u?16:12)} 點格擋。清除自己的<k>冰寒</k>。`,f:u=>{blk(u?16:12);delete G.p.st.chill}},
+frostcleave:{n:'霜斬',c:1,t:'A',r:'u',ch:'w',tw:'ice',src:'drop',art:'🪒',d:(u,h)=>`對所有敵人造成 ${h.d(u?10:7)} 點傷害。給予 ${u?2:1} 層<k>凍結</k>。`,f:u=>{atkAll(u?10:7);applyAll('frz',u?2:1)}},
+icefortress:{n:'冰封要塞',c:[3,2],t:'P',r:'r',ch:'w',tw:'ice',src:'shop',art:'🛖',d:()=>`格擋不會在回合開始時消失。`,f:()=>apply(G.p,'barricade',1)},
+shatterblow:{n:'碎冰重擊',c:2,t:'A',tg:'e',r:'r',ch:'w',tw:'ice',src:'shop',art:'🪚',d:(u,h)=>`造成 ${h.d(u?14:10)} 點傷害。目標有<k>凍結</k>或被冰封時，傷害加倍。`,f:(u,t)=>{const x=(t.st.frz||(t.move&&t.move.k==='frozen'))?2:1;atk(t,(u?14:10)*x)}},
+icedagger:{n:'冰刃',c:1,t:'A',tg:'e',r:'u',ch:'a',tw:'ice',src:'drop',art:'🪡',d:(u,h)=>`造成 ${h.d(u?4:3)} 點傷害三次。給予 1 層<k>凍結</k>。`,f:(u,t)=>{atk(t,u?4:3,3);apply(t,'frz',1)}},
+frostmist:{n:'寒霧',c:1,t:'S',r:'u',ch:'a',tw:'ice',src:'drop',art:'🌁',d:(u,h)=>`獲得 ${h.b(u?9:6)} 點格擋。給予所有敵人 ${u?2:1} 層<k>凍結</k>。`,f:u=>{blk(u?9:6);applyAll('frz',u?2:1)}},
+coldsnap:{n:'瞬凍',c:0,t:'S',tg:'e',r:'r',ch:'a',tw:'ice',src:'shop',art:'🌡️',ex:true,d:u=>`給予 ${u?3:2} 層<k>凍結</k>。抽 1 張牌。`,f:(u,t)=>{apply(t,'frz',u?3:2);draw(1)}},
 icemirror:{n:'冰鏡分身',c:[2,1],t:'S',r:'r',ch:'a',tw:'ice',src:'shop',art:'🪞',ex:true,d:()=>`獲得 1 層<k>無形</k>：受到的每次傷害降為 1。`,f:()=>apply(G.p,'intan',1)},
 glacialspike:{n:'冰川尖刺',c:2,t:'A',tg:'e',r:'u',ch:'m',tw:'ice',src:'drop',art:'🗻',d:(u,h)=>`造成 ${h.d(u?18:14)} 點傷害。給予 ${u?4:3} 層<k>凍結</k>。`,f:(u,t)=>{atk(t,u?18:14);apply(t,'frz',u?4:3)}},
 frostarmor:{n:'寒冰鎧',c:1,t:'S',r:'u',ch:'m',tw:'ice',src:'drop',art:'🥼',d:u=>`全隊獲得 ${u?6:4} 點格擋，並清除<k>冰寒</k>。`,f:u=>allies().forEach(x=>{blk(u?6:4,x);delete x.st.chill})},
-deepfreeze:{n:'絕對冰封',c:[2,1],t:'S',tg:'e',r:'r',ch:'m',tw:'ice',src:'shop',art:'🧊',ex:true,d:()=>`立刻<k>冰封</k>一名敵人，讓牠跳過下次行動。`,f:(u,t)=>freezeNow(t)},
-snowstorm:{n:'暴風雪',c:2,t:'A',r:'r',ch:'m',tw:'ice',src:'shop',art:'🌨️',d:(u,h)=>`對所有敵人造成 ${h.d(u?8:6)} 點傷害兩次。給予 1 層<k>凍結</k>。`,f:u=>{atkAll(u?8:6,2);applyAll('frz',1)}},
+deepfreeze:{n:'絕對冰封',c:[2,1],t:'S',tg:'e',r:'r',ch:'m',tw:'ice',src:'shop',art:'🔒',ex:true,d:()=>`立刻<k>冰封</k>一名敵人，讓牠跳過下次行動。`,f:(u,t)=>freezeNow(t)},
+snowstorm:{n:'極地風暴',c:2,t:'A',r:'r',ch:'m',tw:'ice',src:'shop',art:'☃️',d:(u,h)=>`對所有敵人造成 ${h.d(u?8:6)} 點傷害兩次。給予 1 層<k>凍結</k>。`,f:u=>{atkAll(u?8:6,2);applyAll('frz',1)}},
 // ---- 火塔專屬 ----
-magmaguard:{n:'熔鐵盾',c:1,t:'S',r:'u',ch:'w',tw:'fire',src:'drop',art:'🛡️',d:(u,h)=>`獲得 ${h.b(u?12:9)} 點格擋。獲得 ${u?4:3} 點荊棘。`,f:u=>{blk(u?12:9);apply(G.p,'thorns',u?4:3)}},
-flameslash:{n:'烈焰斬',c:1,t:'A',tg:'e',r:'u',ch:'w',tw:'fire',src:'drop',art:'🔥',d:(u,h)=>`造成 ${h.d(u?11:8)} 點傷害。給予 ${u?6:4} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,u?11:8);apply(t,'burn',u?6:4)}},
+magmaguard:{n:'熔鐵盾',c:1,t:'S',r:'u',ch:'w',tw:'fire',src:'drop',art:'🪨',d:(u,h)=>`獲得 ${h.b(u?12:9)} 點格擋。獲得 ${u?4:3} 點荊棘。`,f:u=>{blk(u?12:9);apply(G.p,'thorns',u?4:3)}},
+flameslash:{n:'烈焰斬',c:1,t:'A',tg:'e',r:'u',ch:'w',tw:'fire',src:'drop',art:'🎇',d:(u,h)=>`造成 ${h.d(u?11:8)} 點傷害。給予 ${u?6:4} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,u?11:8);apply(t,'burn',u?6:4)}},
 boilblood:{n:'熱血沸騰',c:0,t:'S',r:'r',ch:'w',tw:'fire',src:'shop',art:'❤️‍🔥',ex:true,d:u=>`失去 4 點生命。獲得 ${u?3:2} 點<k>力量</k>。`,f:u=>{loseHp(G.p,4);apply(G.p,'str',u?3:2)}},
 forgehammer:{n:'熔爐重鎚',c:2,t:'A',tg:'e',r:'r',ch:'w',tw:'fire',src:'shop',art:'⚒️',d:(u,h)=>`造成 ${h.d(u?20:16)} 點傷害。目標正在<k>灼燒</k>時再造成 ${u?14:10} 點。`,f:(u,t)=>{const b=t.st.burn;atk(t,u?20:16);if(b&&!t.dead)atk(t,u?14:10)}},
 katon:{n:'火遁手裡劍',c:1,t:'A',tg:'e',r:'u',ch:'a',tw:'fire',src:'drop',art:'✴️',d:(u,h)=>`造成 ${h.d(u?6:4)} 點傷害兩次。給予 ${u?5:3} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,u?6:4,2);apply(t,'burn',u?5:3)}},
 firework:{n:'煙火彈',c:1,t:'S',r:'u',ch:'a',tw:'fire',src:'drop',art:'🎆',d:u=>`給予所有敵人 ${u?6:4} 層<k>灼燒</k>與 1 層<k>虛弱</k>。`,f:u=>{applyAll('burn',u?6:4);applyAll('weak',1)}},
-detonate:{n:'引爆符',c:1,t:'A',tg:'e',r:'r',ch:'a',tw:'fire',src:'shop',art:'🧧',d:(u,h)=>`造成 ${h.d(u?6:4)} 點傷害，目標每層<k>灼燒</k>額外 +${u?3:2}。`,f:(u,t)=>atk(t,(u?6:4)+(t.st.burn||0)*(u?3:2))},
-ashstep:{n:'灰燼步',c:1,t:'S',r:'u',ch:'a',tw:'fire',src:'shop',art:'👣',d:(u,h)=>`清除自己的<k>灼燒</k>。獲得 ${h.b(u?10:7)} 點格擋。抽 2 張牌。`,f:u=>{delete G.p.st.burn;blk(u?10:7);draw(2)}},
-lavabolt:{n:'熔岩彈',c:2,t:'A',tg:'e',r:'u',ch:'m',tw:'fire',src:'drop',art:'🌋',d:(u,h)=>`造成 ${h.d(u?16:12)} 點傷害。給予 ${u?11:8} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,u?16:12);apply(t,'burn',u?11:8)}},
+sealblast:{n:'引爆符',c:1,t:'A',tg:'e',r:'r',ch:'a',tw:'fire',src:'shop',art:'🧧',d:(u,h)=>`造成 ${h.d(u?6:4)} 點傷害，目標每層<k>灼燒</k>額外 +${u?3:2}。`,f:(u,t)=>atk(t,(u?6:4)+(t.st.burn||0)*(u?3:2))},
+ashstep:{n:'灰燼步',c:1,t:'S',r:'u',ch:'a',tw:'fire',src:'shop',art:'🐾',d:(u,h)=>`清除自己的<k>灼燒</k>。獲得 ${h.b(u?10:7)} 點格擋。抽 2 張牌。`,f:u=>{delete G.p.st.burn;blk(u?10:7);draw(2)}},
+lavabolt:{n:'熔岩彈',c:2,t:'A',tg:'e',r:'u',ch:'m',tw:'fire',src:'drop',art:'🧨',d:(u,h)=>`造成 ${h.d(u?16:12)} 點傷害。給予 ${u?11:8} 層<k>灼燒</k>。`,f:(u,t)=>{atk(t,u?16:12);apply(t,'burn',u?11:8)}},
 flameveil:{n:'火焰護幕',c:1,t:'S',r:'u',ch:'m',tw:'fire',src:'drop',art:'🔆',d:(u,h)=>`清除全隊的<k>灼燒</k>。獲得 ${h.b(u?11:8)} 點格擋。`,f:u=>{allies().forEach(x=>delete x.st.burn);blk(u?11:8)}},
 phoenixfire:{n:'鳳凰之炎',c:2,t:'S',r:'r',ch:'m',tw:'fire',src:'shop',art:'🐦',ex:true,d:u=>`全隊回復 ${u?11:8} 點生命。給予所有敵人 ${u?9:6} 層<k>灼燒</k>。`,f:u=>{allies().forEach(x=>heal(x,u?11:8));applyAll('burn',u?9:6)}},
 incinerate:{n:'焚盡',c:[1,0],t:'S',tg:'e',r:'r',ch:'m',tw:'fire',src:'shop',art:'♨️',ex:true,d:()=>`使敵人的<k>灼燒</k>層數加倍。`,f:(u,t)=>{const b=t.st.burn||0;if(b)apply(t,'burn',b)}},
-cinder:{n:'灰燼',c:1,t:'X',r:'s',ch:'n',art:'🌫️',ex:true,d:()=>`沒有效果。打出即消耗。`,f:()=>{}},
+cinder:{n:'灰燼',c:1,t:'X',r:'s',ch:'n',art:'⚱️',ex:true,d:()=>`沒有效果。打出即消耗。`,f:()=>{}},
 // ---- 特殊 ----
 shiv:{n:'刀刃',c:0,t:'A',tg:'e',r:'s',ch:'n',art:'🔪',ex:true,d:(u,h)=>`造成 ${h.d(4+h.acc)} 點傷害。`,f:(u,t)=>{atk(t,4+(G.p.st.accuracy||0));if(C.shivPoison&&!t.dead)apply(t,'poison',1)}},
 wound:{n:'傷口',c:0,t:'X',r:'s',ch:'n',art:'🩹',unp:true,d:()=>`無法打出。`,f:()=>{}},
 slimed:{n:'黏液',c:1,t:'X',r:'s',ch:'n',art:'🟢',ex:true,d:()=>`沒有效果。`,f:()=>{}},
-dazed:{n:'暈眩',c:0,t:'X',r:'s',ch:'n',art:'💫',unp:true,eth:true,d:()=>`無法打出。<k>虛無</k>。`,f:()=>{}},
+dazed:{n:'暈眩',c:0,t:'X',r:'s',ch:'n',art:'😵',unp:true,eth:true,d:()=>`無法打出。<k>虛無</k>。`,f:()=>{}},
 };
 
 // ================= 連招 =================
@@ -1481,16 +1481,16 @@ function eventHTML(){const E=EVENTS[G.ev.id];const opts=G.ev.res==null?E.opts():
 function evOpt(i){const o=EVENTS[G.ev.id].opts()[i];if(!o||o.dis)return;sfx('click');o.f(txt=>{G.ev.res=txt;render()})}
 
 // ================= 開場 / 結束 =================
-function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.2</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
+function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.4</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
   <div class="tbtns"><button class="btn big" onclick="SCR='charsel';render()">⚔️ 單人冒險</button><button class="btn big" onclick="PSEL=[];SCR='partysel';render()">👥 隊伍模式</button>
   <button class="btn big" onclick="showCodex()">📖 連招圖鑑</button><button class="btn big" onclick="showHelp()">❓ 玩法說明</button></div></div>`}
 function showHelp(){modal(`<div class="pmenu" style="max-width:440px;text-align:left"><h3 style="text-align:center">❓ 玩法說明</h3><div class="helpbox" style="opacity:1">🃏 點一下卡牌選取（卡牌會放大），再點敵人打出；或直接把卡牌<b>拖曳</b>到敵人身上。<br>不需要目標的卡牌：再點一次或往上拖曳即可打出。<br>手牌 6 張以上時會排成上下兩層。<br>點敵人可查看意圖與狀態。<br>✨ 同一回合依序打出特定卡牌會觸發<b>連招</b>，發金光的卡牌代表打出就能完成連招！<br>👥 <b>隊伍模式</b>：帶 2～3 名角色一起爬塔，共用牌組與能量，怪物更多更強！<br>穿越兩幕、擊敗首領即可登頂！<br>🏛️ 登頂後進入<b>塔廳</b>，可編輯牌組、更換裝備，再挑戰其他塔。<br>⚔️ 裝備分武器、防具、飾品，效果只作用在穿的人身上。<br>⚠️ 首領會預告<b>絕招</b>，看清楚應對方法。</div><div class="row" style="margin-top:10px"><button class="btn" onclick="closeModal()">知道了</button></div></div>`)}
-function charselHTML(){return`<div class="center"><h2>選擇你的角色</h2>${diffPicker()}<div class="chars">${Object.keys(CHARS).map(k=>{const c=CHARS[k];return`<div class="charc" onclick="newGame('${k}')"><div class="bigemo">${heroIcon(k)}</div><h3 style="margin:4px;color:${c.col}">${c.n}</h3><div style="font-size:13px;line-height:1.6">${c.desc}</div><p style="font-size:13px;margin:6px 0">❤️ ${c.hp}　${REL[c.relic].e} ${REL[c.relic].n}</p><div class="mech"><b>職業機制</b>${c.mech.map(m=>`<div>${m}</div>`).join('')}</div><button class="btn" style="margin-top:8px;width:100%">選擇${c.n}</button></div>`}).join('')}</div><button class="btn gray" onclick="SCR='title';render()">返回</button></div>`}
+function charselHTML(){return`<div class="center"><h2>選擇你的角色</h2>${diffPicker()}<div class="chars">${Object.keys(CHARS).map(k=>{const c=CHARS[k];return`<div class="charc" onclick="askNew(()=>newGame('${k}'))"><div class="bigemo">${heroIcon(k)}</div><h3 style="margin:4px;color:${c.col}">${c.n}</h3><div style="font-size:13px;line-height:1.6">${c.desc}</div><p style="font-size:13px;margin:6px 0">❤️ ${c.hp}　${REL[c.relic].e} ${REL[c.relic].n}</p><div class="mech"><b>職業機制</b>${c.mech.map(m=>`<div>${m}</div>`).join('')}</div><button class="btn" style="margin-top:8px;width:100%">選擇${c.n}</button></div>`}).join('')}</div><button class="btn gray" onclick="SCR='title';render()">返回</button></div>`}
 let PSEL=[];
 function partyselHTML(){const ok2=PSEL.length===2;const d=n=>{const P=PMODE[n];return`<div class="diff">🗺️ 地圖：每幕 <b>${P.rows}</b> 層（單人 15 層）<br>👾 怪物血量 <b>×${P.hpMul}</b>、傷害 <b>×${P.dmgMul}</b><br>➕ 每場多出 <b>${n===2?'0～1':'1～2'}</b> 隻小怪，首領帶 <b>${n===2?1:2}</b> 名手下<br>⚡ 能量 <b>${2+n}</b>・每回合抽 <b>${P.draw}</b> 張<br>🦎 會出現巫醫、盾兵、爆彈蟲等隊伍專屬怪物</div>`};
   return`<div class="center"><h2 style="margin:0">👥 隊伍模式</h2>${diffPicker()}<p class="sub" style="max-width:460px">隊友<b>共用牌組與能量</b>，每張牌右下角標示是誰的牌。<br>每人有自己的血量與格擋，怪物會挑人打（看意圖旁的頭像）。<br>隊友倒下後他的牌無法打出，可在營火、復甦術或鳳凰羽毛救回；全員倒下才算失敗。</p>
-  <div class="chars"><div class="charc" style="cursor:default"><h3 style="margin:2px;color:#ffd27a">兩人組</h3><p style="font-size:13px;margin:4px">選擇兩名角色（${PSEL.length}/2）</p><div>${Object.keys(CHARS).map(k=>`<div class="pchip ${PSEL.includes(k)?'on':''}" onclick="togP('${k}')"><div class="bigemo">${heroIcon(k)}</div><b style="color:${CHARS[k].col}">${CHARS[k].n}</b></div>`).join('')}</div>${d(2)}<button class="btn" style="width:100%" ${ok2?'':'disabled'} onclick="newParty(PSEL)">出發（兩人組）</button></div>
-  <div class="charc" style="cursor:default"><h3 style="margin:2px;color:#ff8a6a">三人組</h3><p style="font-size:13px;margin:4px">鐵衛、影刃、魔女全員出擊</p><div>${Object.keys(CHARS).map(k=>`<div class="pchip on" style="cursor:default"><div class="bigemo">${heroIcon(k)}</div><b style="color:${CHARS[k].col}">${CHARS[k].n}</b></div>`).join('')}</div>${d(3)}<button class="btn" style="width:100%" onclick="newParty(['w','a','m'])">出發（三人組）</button></div></div>
+  <div class="chars"><div class="charc" style="cursor:default"><h3 style="margin:2px;color:#ffd27a">兩人組</h3><p style="font-size:13px;margin:4px">選擇兩名角色（${PSEL.length}/2）</p><div>${Object.keys(CHARS).map(k=>`<div class="pchip ${PSEL.includes(k)?'on':''}" onclick="togP('${k}')"><div class="bigemo">${heroIcon(k)}</div><b style="color:${CHARS[k].col}">${CHARS[k].n}</b></div>`).join('')}</div>${d(2)}<button class="btn" style="width:100%" ${ok2?'':'disabled'} onclick="askNew(()=>newParty(PSEL))">出發（兩人組）</button></div>
+  <div class="charc" style="cursor:default"><h3 style="margin:2px;color:#ff8a6a">三人組</h3><p style="font-size:13px;margin:4px">鐵衛、影刃、魔女全員出擊</p><div>${Object.keys(CHARS).map(k=>`<div class="pchip on" style="cursor:default"><div class="bigemo">${heroIcon(k)}</div><b style="color:${CHARS[k].col}">${CHARS[k].n}</b></div>`).join('')}</div>${d(3)}<button class="btn" style="width:100%" onclick="askNew(()=>newParty(['w','a','m']))">出發（三人組）</button></div></div>
   <button class="btn gray" onclick="SCR='title';render()">返回</button></div>`}
 function togP(k){sfx('select');const i=PSEL.indexOf(k);if(i>=0)PSEL.splice(i,1);else{PSEL.push(k);if(PSEL.length>2)PSEL.shift()}render()}
 function mkHero(ch){const c=CHARS[ch];return{hp:c.hp,maxHp:c.hp,block:0,st:{},isP:true,uid:'p'+ch,name:c.n,emo:c.emo,ch}}
@@ -1606,6 +1606,8 @@ function gameMenu(){modal(`<div class="pmenu"><div class="bigemo" style="font-si
   ${G.snap&&G.screen!=='hall'?`<button class="btn gray" onclick="closeModal();confirmRetreat()">🏛️ 撤退回塔廳</button>`:''}
   <button class="btn gray" onclick="confirmRestart()">🔄 放棄並重新開始</button>
   <button class="btn gray" onclick="toTitle()">🏠 回到標題（保留存檔）</button></div></div>`)}
+let NEWGO=null;
+function askNew(go){if(!hasSave())return go();NEWGO=go;modal(`<div class="pmenu"><div class="bigemo" style="font-size:52px">⚠️</div><h3>已經有進度，確定要開新的嗎？</h3><p>原本進度的牌組、裝備和通關紀錄會被蓋掉，無法復原。<br>想接著玩，請取消後回標題按「繼續冒險」。</p><div class="row"><button class="btn gray" onclick="closeModal();NEWGO()">開新遊戲</button><button class="btn" onclick="closeModal()">取消</button></div></div>`)}
 function confirmRestart(){modal(`<div class="pmenu"><div class="bigemo" style="font-size:52px">⚠️</div><h3>確定要重新開始嗎？</h3><p>這個存檔的牌組、裝備和通關紀錄會全部消失，無法復原。</p><div class="row"><button class="btn gray" onclick="doRestart()">確定重來</button><button class="btn" onclick="closeModal()">取消</button></div></div>`)}
 function doRestart(){closeModal();MFX.clear();if(typeof PFX!=='undefined')PFX.clear();clearSave();const pm=isParty();if(C)C.over=true;C=null;DR=null;G=null;PSEL=[];SCR=pm?'partysel':'charsel';FX.innerHTML='';render()}
 function toTitle(){closeModal();MFX.clear();if(typeof PFX!=='undefined')PFX.clear();if(G.screen==='combat'){toast('戰鬥中回到標題，下次會從進入這場戰鬥前的地圖繼續。')}if(C)C.over=true;C=null;DR=null;G=null;SCR='title';FX.innerHTML='';render()}
