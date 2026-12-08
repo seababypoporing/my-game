@@ -631,11 +631,11 @@ function genPirate(sd){world.fill(0);torches=[];portals=[];meta=new Map();nests=
  PIRATE_SPOTS=[];for(let x=XS+3;x<=XE-2;x++)for(let z=ZC-12;z<=ZC+12;z++)for(const y of[10,14,18,22,26,30]){const b=G(x,y,z);if((b===B.STEEL||b===B.DECK)&&!G(x,y+1,z)&&!G(x,y+2,z))PIRATE_SPOTS.push({x,y:y+1,z});}}
 function topY(x,z){for(let y=H-1;y>0;y--){const b=getB(x,y,z);if(b!==B.AIR)return y;}return 0;}
 const PORT_BLOCK={spring:B.PORT_SP,summer:B.PORT_SU,autumn:B.PORT_AU,winter:B.PORT_WI,main:B.PORT_HOME,pirate:B.PORT_PI};
-function buildPortal(cx,cz,kind){let gy=SEA+1;for(let a=-3;a<=2;a++)for(let c=-2;c<=2;c++){const t=topY(cx+a,cz+c);const b=getB(cx+a,t,cz+c);if(isSolid(b)&&!BI[b].leaf&&b!==B.LOG)gy=Math.max(gy,t+1);}gy=Math.min(gy,H-10);
- for(let a=-4;a<=3;a++)for(let c=-3;c<=3;c++)for(let y=gy;y<gy+9;y++){const i=idx(cx+a,y,cz+c);if(cx+a>=0&&cz+c>=0&&cx+a<W&&cz+c<D)world[i]=B.AIR;}
- for(let a=-3;a<=2;a++)for(let c=-2;c<=2;c++){let y=gy-1;world[idx(cx+a,y,cz+c)]=B.BRICKS;y--;while(y>0&&!isSolid(world[idx(cx+a,y,cz+c)])&&y>gy-12){world[idx(cx+a,y,cz+c)]=B.COBBLE;y--;}}
- for(let a=-2;a<=1;a++)for(let y=gy;y<gy+5;y++)for(const zz of[cz,cz+1]){const edge=a===-2||a===1||y===gy||y===gy+4;world[idx(cx+a,y,zz)]=edge?B.PFRAME:PORT_BLOCK[kind];}
- portalSteps(cx,cz,gy);portals.push({kind,cx,cz,gy});}
+function buildPortal(cx,cz,kind){let gy=SEA+1;for(let a=-3;a<=3;a++)for(let c=-2;c<=2;c++){const t=topY(cx+a,cz+c);const b=getB(cx+a,t,cz+c);if(isSolid(b)&&!BI[b].leaf&&b!==B.LOG)gy=Math.max(gy,t+1);}gy=Math.min(gy,H-10);
+ for(let a=-4;a<=4;a++)for(let c=-3;c<=3;c++)for(let y=gy;y<gy+9;y++){const i=idx(cx+a,y,cz+c);if(cx+a>=0&&cz+c>=0&&cx+a<W&&cz+c<D)world[i]=B.AIR;}
+ for(let a=-3;a<=3;a++)for(let c=-2;c<=2;c++){let y=gy-1;world[idx(cx+a,y,cz+c)]=B.BRICKS;y--;while(y>0&&!isSolid(world[idx(cx+a,y,cz+c)])&&y>gy-12){world[idx(cx+a,y,cz+c)]=B.COBBLE;y--;}}
+ for(let a=-2;a<=2;a++)for(let y=gy;y<gy+5;y++)for(const zz of[cz,cz+1]){const edge=a===-2||a===2||y===gy||y===gy+4;world[idx(cx+a,y,zz)]=edge?B.PFRAME:PORT_BLOCK[kind];}
+ portalSteps(cx,cz,gy);portals.push({kind,cx:cx+.5,cz,gy});}
 function buildPortals(id){portals=[];
  if(id==='main'){const C=[[1,-1,'spring'],[1,1,'summer'],[-1,1,'autumn'],[-1,-1,'winter']];
   for(const[dx,dz,k]of C){let tt=40;for(let t=4;t<60;t++){const x=Math.round(W/2+dx*t),z=Math.round(D/2+dz*t);if(x<7||z<7||x>=W-7||z>=D-7){tt=t-3;break;}if(getB(x,topY(x,z),z)===B.WATER){tt=t-4;break;}}
@@ -643,7 +643,7 @@ function buildPortals(id){portals=[];
   {let tt=40;for(let t=4;t<62;t++){const x=Math.round(W/2+t),z=Math.round(D/2);if(x>=W-7){tt=t-3;break;}if(getB(x,topY(x,z),z)===B.WATER){tt=t-3;break;}}buildPortal(Math.round(W/2+tt),Math.round(D/2),'pirate');}
   {let tt=40;for(let t=4;t<62;t++){const x=Math.round(W/2-t),z=Math.round(D/2);if(x<7){tt=t-3;break;}if(getB(x,topY(x,z),z)===B.WATER){tt=t-3;break;}}buildPortal(Math.round(W/2-tt),Math.round(D/2),'pyramid');}}
  else if(id==='pirate')buildPortal(64,104,'main');
- else if(id==='pyramid'){buildPortal(68,52+27+12,'main');buildPortal(64,13,'sphinx');}
+ else if(id==='pyramid'){buildPortal(68,52+27+12,'main');buildPortal(36,90,'sphinx');}
  else if(id==='sphinx')buildPortal(64,118,'pyramid');
  else buildPortal(Math.floor(spawnPt.x)+1,Math.floor(spawnPt.z)-5,'main');}
 // 世界切換
@@ -1295,7 +1295,7 @@ function checkPortal(dt){portalCool=Math.max(0,portalCool-dt);const pb=[getB(Mat
 function travel(target){const from=curWorld;state='warp';portalT=0;sfx('warp');const fx=$('portalFx');fx.style.transition='opacity .25s';fx.style.background='#fff';fx.style.opacity=1;
  setTimeout(()=>{if(keepBoss())bossNight={spawned:false,t:6+Math.random()*6};mobs.forEach(m=>{if(m.fuseNode)m.fuseNode.stop();});mobs=[];projs=[];parts=[];tracers=[];litBombs.forEach(b=>b.snd&&b.snd.stop());litBombs=[];WP.triOut=false;
   loadWorld(target);const pk=target==='main'?from:(from==='main'?'main':from);const p=portals.find(q=>q.kind===pk)||portals[0];
-  if(p&&(target==='pirate'||target==='sphinx')){P.x=p.cx+.5;P.z=p.cz-3;P.y=p.gy;P.yaw=0;P.pitch=-.05;}else if(p){P.x=p.cx;P.z=p.cz+.5+3.2;P.y=p.gy;P.yaw=Math.PI;P.pitch=-.1;}else{P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;}P.vx=P.vy=P.vz=0;portalCool=2.5;P.bedWait=false;
+  if(p&&(target==='pirate'||target==='sphinx')){P.x=p.cx;P.z=p.cz-3;P.y=p.gy;P.yaw=0;P.pitch=-.05;}else if(p){P.x=p.cx;P.z=p.cz+.5+3.2;P.y=p.gy;P.yaw=Math.PI;P.pitch=-.1;}else{P.x=spawnPt.x;P.y=spawnPt.y;P.z=spawnPt.z;}P.vx=P.vy=P.vz=0;portalCool=2.5;P.bedWait=false;
   if(isHost())for(const[id,q]of NET.rp){const sp=playerSpawnNear();q.x=q.tx=sp[0];q.y=q.ty=sp[1];q.z=q.tz=sp[2];q.bed=false;sendTo(NET.conns.get(id),{t:'world',cur:curWorld,edits:[...edits],meta:[...meta],pos:sp,yaw:P.yaw});}
   state='play';fx.style.transition='opacity .9s';fx.style.opacity=0;setTimeout(()=>fx.style.transition='',950);
   const th=THEMES[curWorld];banner(th.name,th.sub+(curWorld==='main'?'':curWorld==='pirate'?'・沿著棧道走上航空母艦！後面的「家」字門可以回主島':curWorld==='pyramid'?'・從南面的入口走進金字塔；北面有通往人面獅身像的門；「家」字門回主島':curWorld==='sphinx'?'・從右前爪尖的階梯往上走；「金字塔」門可以回去':'・從「家」字時空門可以回主島'));hudHearts='';updHUD();saveGame();},300);}
@@ -2448,7 +2448,7 @@ function buildEntities(dt){const E=EB;E.n=0;SKE.n=0;
   else if(p.type==='trap'){if(!(p.wait>0)){boxInto(E,M3.I(),[p.x,p.y,p.z],.32,.022,.022,T.SHAFT,1);boxInto(E,M3.I(),[p.x+(p.vx>0?.34:-.34),p.y,p.z],.06,.04,.04,T.METAL_L,1,true);}}
   else if(p.type==='orb'){boxInto(E,M3.mul(M3.ry(p.spin),M3.rx(p.spin*.6)),[p.x,p.y,p.z],.22,.22,.22,BOSS[p.kind].orb,1,p.kind!=='autumn');}
   else if(p.type==='gren'){const R=M3.mul(M3.ry(p.spin),M3.rx(p.spin*.7));const bl=p.fuse<1&&Math.sin(p.fuse*40)>0;boxInto(E,R,[p.x,p.y+.08,p.z],.09,.09,.09,bl?T.FIRE:T.GREN,1,bl);}}
- for(const p of portals){boxInto(E,M3.I(),[p.cx,p.gy+6.55,p.cz+1],1.05,.58,.07,{t:T.PLANKS,b:T.PLANKS,s:T.PLANKS,f:T.PLANKS},1);boxInto(E,M3.I(),[p.cx,p.gy+5.5,p.cz+1],.06,.5,.06,T.LOG_S,1);}
+ for(const p of portals){boxInto(E,M3.I(),[p.cx,p.gy+6.55,p.cz+1],1.55,.58,.07,{t:T.PLANKS,b:T.PLANKS,s:T.PLANKS,f:T.PLANKS},1);boxInto(E,M3.I(),[p.cx,p.gy+5.5,p.cz+1],.06,.5,.06,T.LOG_S,1);}
  for(const b of litBombs){if(Math.sin(b.t*(b.t<1?40:16))>0)boxInto(E,M3.I(),[b.x+.5,b.y+.5,b.z+.5],.51,.51,.51,T.WHITE,1,true);}
  if(isClient())for(const b of NET.bombs){if(Math.sin(gameTime*(b[3]<1?40:16))>0)boxInto(E,M3.I(),[b[0]+.5,b[1]+.5,b[2]+.5],.51,.51,.51,T.WHITE,1,true);}
  for(const t of tracers){const d=[t.b[0]-t.a[0],t.b[1]-t.a[1],t.b[2]-t.a[2]],L=Math.hypot(...d);const R=basisFromDir(d);boxInto(E,R,[(t.a[0]+t.b[0])/2,(t.a[1]+t.b[1])/2,(t.a[2]+t.b[2])/2],.012,.012,L/2,T.TRACER,1,true);}
@@ -2565,6 +2565,8 @@ function updNums(dt){const host=$('nums');for(let i=nums.length-1;i>=0;i--){cons
 
 // =================== 連線模式（WebRTC／PeerJS，房主負責整個世界） ===================
 var mpSaved={};
+function ownPData(){try{const d=readSave();if(!d)return null;const fl={};for(const k in (d.flags||{}))if(d.flags[k]===true&&!/^boss|^pyr|^sx|^ship/.test(k))fl[k]=true;return {inv:d.inv||{},spells:d.spells||[],equip:d.equip||{},dura:d.dura||{},flags:fl,kills:d.kills||0,sub:d.sub,bucketFill:d.bucketFill||'',slot:d.slot,p:[0,0,0,0,20],w:null};}catch(e){return null;}}
+function fromOwn(o){if(!o||typeof o!=='object')return null;return {inv:o.inv||{},spells:o.spells||[],equip:o.equip||{},dura:o.dura||{},flags:o.flags||{},kills:o.kills|0,sub:o.sub,bucketFill:o.bucketFill||'',slot:o.slot,p:[0,0,0,0,20],w:null};}
 function netSendPData(){if(!isClient())return;sendTo(NET.conn,{t:'pdata',d:{inv:{...inv},spells,equip,dura,flags,kills,sub,bucketFill,slot:P.slot,p:[r2(P.x),r2(P.y),r2(P.z),r2(P.yaw),Math.max(1,Math.ceil(P.hp))],w:curWorld}});}
 var NET={on:false,role:null,peer:null,conns:new Map(),conn:null,myId:'host',name:'',code:'',rp:new Map(),applying:false,blkQ:[],stT:0,snapT:0,mobSeq:0,curHitter:null,hprojs:[],bombs:[],beds:'',nextCol:1,ended:false};
 const NCOL=['#ffd84a','#6ad8ff','#ff8ac0','#9cff7a'];
@@ -2615,7 +2617,7 @@ function hostRecv(conn,d){const id=conn.peer;let pl=NET.rp.get(id);
   const used=new Set([...NET.rp.values()].map(p=>p.col));let col=1;while(used.has(col))col++;
   pl={id,name:(d.name||'玩家').slice(0,8),col,x:P.x,y:P.y,z:P.z,tx:P.x,ty:P.y,tz:P.z,yaw:0,tyaw:0,pitch:0,slot:4,hp:20,stealthT:0,bed:false,dead:false,sw:0,hw:.3,h:1.8};NET.rp.set(id,pl);NET.conns.set(id,conn);
   const sp=playerSpawnNear();worldsData[curWorld]={edits,meta};
-  sendTo(conn,{t:'welcome',id,col,code:NET.code,seed:curSeed,cur:curWorld,edits:[...edits],meta:[...meta],tod,day:dayCount,spawn:sp,hostName:NET.name,saved:mpSaved[pl.name]||null});
+  sendTo(conn,{t:'welcome',id,col,code:NET.code,seed:curSeed,cur:curWorld,edits:[...edits],meta:[...meta],tod,day:dayCount,spawn:sp,hostName:NET.name,saved:fromOwn(d.own)||mpSaved[pl.name]||null,own:!!fromOwn(d.own)});
   netTip('🌐 '+pl.name+' 加入了遊戲');netHud();return;}
  if(!pl)return;
  if(d.t==='st'){pl.tx=d.x;pl.ty=d.y;pl.tz=d.z;pl.tyaw=d.yaw;pl.pitch=d.p;pl.slot=d.s;pl.hp=d.hp;pl.stealthT=d.st?1:0;pl.bed=!!d.bed;pl.dead=!!d.dead;pl.sw=d.sw||0;pl.hat=d.hat||0;pl.last=gameTime;}
@@ -2637,7 +2639,7 @@ async function netJoin(){const code=($('netCode').value||'').trim().toUpperCase(
  const to=setTimeout(()=>fail('連不上房間：請確認房間碼正確、房主還開著遊戲；部分公司或手機網路可能無法連線'),15000);
  peer.on('error',e=>{if(e.type==='peer-unavailable')fail('找不到這個房間碼，請再確認一次');else if(!done&&!NET.on)fail('連線失敗（'+(e.type||'error')+'）');});
  peer.on('open',()=>{const conn=peer.connect(roomId(code),{serialization:'json',reliable:true});NET.conn=conn;
-  conn.on('open',()=>{sendTo(conn,{t:'hello',name:NET.name});});
+  conn.on('open',()=>{sendTo(conn,{t:'hello',name:NET.name,own:ownPData()});});
   conn.on('data',d=>{d=unchunk('host',d);if(!d)return;if(d.t==='welcome'){clearTimeout(to);done=true;NET.code=code;clientStart(d);}else if(d.t==='full'){clearTimeout(to);fail('這個房間已經滿了（最多 4 人），或房主還沒開始遊戲');}else if(d.t==='dupname'){clearTimeout(to);fail('房間裡已經有人叫「'+NET.name+'」了，請換一個名字');}else clientRecv(d);});
   conn.on('close',()=>{if(NET.on&&NET.role==='client')netLost('房主結束了連線');});});}
 function clientStart(w){aInit();sfx('click');promo=false;NET.on=true;NET.role='client';NET.myId=w.id;NET.myCol=w.col;NET.ended=false;NET.rp.clear();NET.hprojs=[];NET.bombs=[];
@@ -2647,7 +2649,7 @@ function clientStart(w){aInit();sfx('click');promo=false;NET.on=true;NET.role='c
  P.poisonT=0;dura={};meleeSel='';rangedSel='bow';equip={head:'',body:'',acc:'',back:'',tail:''};spells=[];mana=MANA_MAX;spCd={};magicWalls=[];P.lightT=0;P.shieldT=0;const sv=w.saved;if(sv){spells=migSpells(sv.spells);Object.assign(inv,sv.inv||{});dura=sv.dura||{};equip=Object.assign({head:'',body:'',acc:'',back:'',tail:''},sv.equip||{});flags=sv.flags||{};kills=sv.kills||0;sub=sv.sub||sub;bucketFill=sv.bucketFill||'';P.slot=sv.slot??4;if(sv.p){P.hp=sv.p[4]||20;if(sv.w===w.cur){const[x,y,z,yaw]=sv.p;if(!collides(x,y,z,P.hw,P.h)){P.x=x;P.y=y;P.z=z;P.yaw=yaw;}}}}
  eqFix();NET.start={inv:{...inv},flags:{...flags},kills};
  $('netPanel').style.display='none';$('title').style.display='none';$('hud').style.display='block';if(isTouch)$('touch').style.display='block';state='play';hudHearts='';updHUD();lockPointer();netHud();saveT=20;
- banner('🌐 加入了 '+w.hostName+' 的世界',sv?'歡迎回來！背包和進度已從房主的紀錄讀回':'合作打怪！你的背包和進度會存在房主的紀錄裡，下次用同樣的名字加入就能接著玩');}
+ banner('🌐 加入了 '+w.hostName+' 的世界',sv?(w.own?'已把你自己世界的背包和進度帶進來了':'歡迎回來！背包和進度已從房主的紀錄讀回'):'合作打怪！你的背包和進度會存在房主的紀錄裡，下次用同樣的名字加入就能接著玩');}
 function clientRecv(d){
  if(d.t==='snap')netApplySnap(d);
  else if(d.t==='blk')netApplyBlocks(d.a);
@@ -3069,10 +3071,10 @@ function captConfine(){for(const m of mobs){if(m.type!=='boss'||m.kind!=='pirate
  const x=clamp(m.x,30,SHIP.XE-1),w=shipHalf(x)-1.2,z=clamp(m.z,SHIP.ZC+.5-w,SHIP.ZC+.5+w);if(x!==m.x){m.x=x;m.vx=0;}if(z!==m.z){m.z=z;m.vz=0;}}}
 // 傳送門前後的台階（打不壞），不用跳就能走進去
 B.PSTAIR=58;defB(B.PSTAIR,[T.BRICKS,T.BRICKS,T.BRICKS],1e9,{blast:true,shape:'stair',clear:true});
-function portalSteps(cx,cz,gy){for(const a of[-1,0])for(const[zz,d]of[[cz+2,0],[cz-1,2]]){const i=idx(cx+a,gy,zz);world[i]=B.PSTAIR;meta.set(i,d);world[idx(cx+a,gy+1,zz)]=B.AIR;world[idx(cx+a,gy+2,zz)]=B.AIR;}
+function portalSteps(cx,cz,gy){for(const a of[-1,0,1])for(const[zz,d]of[[cz+2,0],[cz-1,2]]){const i=idx(cx+a,gy,zz);world[i]=B.PSTAIR;meta.set(i,d);world[idx(cx+a,gy+1,zz)]=B.AIR;world[idx(cx+a,gy+2,zz)]=B.AIR;}
  // 平台比地面高時，前後再接樓梯一路下到地面
  for(const[z0,dir,d]of[[cz+3,1,0],[cz-3,-1,2]])for(let k=0;k<14;k++){const z=z0+dir*k,y=gy-1-k;if(z<1||z>=D-1||y<2)break;let built=false;
-  for(const a of[-1,0]){const x=cx+a;if(isSolid(world[idx(x,y,z)])&&!BI[world[idx(x,y,z)]].leaf)continue;built=true;world[idx(x,y,z)]=B.PSTAIR;meta.set(idx(x,y,z),d);
+  for(const a of[-1,0,1]){const x=cx+a;if(isSolid(world[idx(x,y,z)])&&!BI[world[idx(x,y,z)]].leaf)continue;built=true;world[idx(x,y,z)]=B.PSTAIR;meta.set(idx(x,y,z),d);
    for(let q=y-1;q>0&&!isSolid(world[idx(x,q,z)]);q--)world[idx(x,q,z)]=B.COBBLE;for(let q=y+1;q<y+5&&q<H;q++)world[idx(x,q,z)]=B.AIR;}
   if(!built)break;}}
 // =================== v4.9：人面獅身像 ===================
