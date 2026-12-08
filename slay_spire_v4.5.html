@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>深淵尖塔 v4.4</title>
+<title>深淵尖塔 v4.5</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{--cw:clamp(72px,18.5vw,116px)}
@@ -377,6 +377,13 @@ body.notop .tscreen{padding-top:6px}
 #promo[data-tw="poison"] .pf-bg{background:radial-gradient(ellipse at 50% 85%,#2f5a18 0%,#1d1028 55%,#07050a 100%)}
 #promo .pf-cap{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;max-width:92vw;text-align:center;top:66%;font-weight:900;font-size:clamp(14px,3.6vw,22px);color:#ffe9b0;text-shadow:0 2px 4px #000,0 0 12px #000;padding:4px 16px;border-radius:20px;background:#0008;border:1px solid #c9a25a88}
 #promo .pf-cap.pop{animation:pfIn .6s cubic-bezier(.3,1.6,.5,1) both}
+/* v4.5 怪物固定位置 */
+.eside .cr{flex:0 0 auto;width:calc(clamp(72px,19vw,120px) + 8px);min-width:0}
+.eside .sts{width:100%;max-width:none;min-height:34px;align-content:flex-start}
+.cr.gone{visibility:hidden;pointer-events:none}
+@media (max-width:480px){.eside .intent{font-size:12px;gap:0}.eside .intent .heroimg{height:15px !important}.eside .intent .tgt{font-size:10px}}
+/* v4.5 首頁塔介紹放在示範卡牌上方 */
+@media (min-height:701px){#promo .pf-cap{top:auto;bottom:calc(20% + 16px + clamp(52px,11vw,84px)*1.43);z-index:4}#app .tscreen>.tcont{bottom:calc(20% + 56px + clamp(52px,11vw,84px)*1.43)}}
 </style>
 </head>
 <body>
@@ -1481,7 +1488,7 @@ function eventHTML(){const E=EVENTS[G.ev.id];const opts=G.ev.res==null?E.opts():
 function evOpt(i){const o=EVENTS[G.ev.id].opts()[i];if(!o||o.dis)return;sfx('click');o.f(txt=>{G.ev.res=txt;render()})}
 
 // ================= 開場 / 結束 =================
-function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.4</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
+function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.5</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
   <div class="tbtns"><button class="btn big" onclick="SCR='charsel';render()">⚔️ 單人冒險</button><button class="btn big" onclick="PSEL=[];SCR='partysel';render()">👥 隊伍模式</button>
   <button class="btn big" onclick="showCodex()">📖 連招圖鑑</button><button class="btn big" onclick="showHelp()">❓ 玩法說明</button></div></div>`}
 function showHelp(){modal(`<div class="pmenu" style="max-width:440px;text-align:left"><h3 style="text-align:center">❓ 玩法說明</h3><div class="helpbox" style="opacity:1">🃏 點一下卡牌選取（卡牌會放大），再點敵人打出；或直接把卡牌<b>拖曳</b>到敵人身上。<br>不需要目標的卡牌：再點一次或往上拖曳即可打出。<br>手牌 6 張以上時會排成上下兩層。<br>點敵人可查看意圖與狀態。<br>✨ 同一回合依序打出特定卡牌會觸發<b>連招</b>，發金光的卡牌代表打出就能完成連招！<br>👥 <b>隊伍模式</b>：帶 2～3 名角色一起爬塔，共用牌組與能量，怪物更多更強！<br>穿越兩幕、擊敗首領即可登頂！<br>🏛️ 登頂後進入<b>塔廳</b>，可編輯牌組、更換裝備，再挑戰其他塔。<br>⚔️ 裝備分武器、防具、飾品，效果只作用在穿的人身上。<br>⚠️ 首領會預告<b>絕招</b>，看清楚應對方法。</div><div class="row" style="margin-top:10px"><button class="btn" onclick="closeModal()">知道了</button></div></div>`)}
@@ -1554,7 +1561,7 @@ function checkBreak(e){const m=e.move;if(m&&m.ult&&e.brk&&e.ultHp-e.hp>=e.brk){e
   if(m&&m.ult&&m.armor&&!m.cracked&&e.block<=0){m.cracked=1;m.d=Math.round(m.d/2);m.label='⚠️'+e.def.ult.n+'（冰甲碎裂，威力減半）';floatTxt(e,'冰甲碎裂！','f-buff');sfx('ice')}
   if(e.eaten&&e.eaten.length&&e.eatHp-e.hp>=e.eatN)spit(e)}
 function onHit(t,m){if(m.burn)apply(t,'burn',m.burn);if(m.chill)apply(t,'chill',m.chill);if(m.psn)apply(t,'poison',m.psn)}
-function summon(id){if(alive().length>=5)return;const x=mkEnemy(id,C.enemies.length);x.move=nextMove(x);x.fresh=true;C.enemies.push(x);sfx('buff')}
+function summon(id){if(alive().length>=5)return;let k=C.enemies.findIndex(e=>e.dead&&!e.splitDone);if(k<0)k=C.enemies.length;const x=mkEnemy(id,k);x.move=nextMove(x);x.fresh=true;C.enemies[k]=x;sfx('buff')}
 function swallow(e){const L=C.draw.concat(C.discard).filter(c=>CARDS[c.id].t!=='X');if(!L.length)return;const c=pick(L);[C.draw,C.discard].forEach(p=>{const i=p.indexOf(c);if(i>=0)p.splice(i,1)});
   e.eaten=(e.eaten||[]).concat(c);e.eatHp=e.hp;e.eatN=Math.ceil(e.maxHp*.12);floatTxt(e,'吞下了「'+cardName(c)+'」','f-deb');toast(`<b>${e.name}</b> 吞掉了你的「${cardName(c)}」！<br>對牠造成 ${e.eatN} 點傷害就會吐出來。`)}
 function spit(e){const L=e.eaten||[];e.eaten=[];L.forEach(c=>C.discard.push(c));if(L.length){floatTxt(e,'吐出來了！','f-buff');sfx('buff')}}
@@ -1619,7 +1626,7 @@ function crHTML(c,isE,idx){const now=performance.now();const act=!isE&&C&&G.scre
   const pct=Math.max(0,c.hp/c.maxHp*100);const sts=Object.keys(c.st).map(k=>{const s=STS[k]||{i:k};return`<span>${s.i}${c.st[k]}${k==='frz'&&!c.isP&&c.def?'/'+frzThr(c):''}</span>`}).join('');
   return`<div class="cr ${cls}" id="cr-${c.uid}" ${isE?`data-e="${idx}" onclick="enemyClick(${idx})"`:`onclick="playerClick(${idx||0})"`}>${isE?intentHTML(c):'<div class="intent"></div>'}<div class="avatar" style="position:relative">${isE?monArt(c):heroInline(c)}</div><div class="cname2">${c.name}</div><div class="hpbar ${c.block?'hasblk':''}">${c.block?`<div class="bbadge">🛡${c.block}</div>`:''}<div class="hpfill" style="width:${pct}%"></div><span>${c.hp}/${c.maxHp}</span></div><div class="sts">${sts}</div></div>`}
 function hintTxt(){if(!C)return'';if(C.busy)return C.over?'':'……';if(C.potSel!=null)return'🎯 點選藥水目標';if(C.sel!=null){const c=C.hand[C.sel];const cb=c?matchCombos(c):[];const tip=cb.length?'✨'+cb.map(x=>x.n).join('、')+'　':'';if(c&&CARDS[c.id].tg==='e')return tip+'🎯 點選一名敵人';return tip+'👆 再點一次打出'}return''}
-function combatHTML(){const na=alive().length;return`${topbar()}<div class="field ${targetMode()?'tm':''}"><div class="pside ${isParty()?'party':''}">${isParty()?G.party.map((h,i)=>crHTML(h,false,i)).join(''):crHTML(G.p,false)}</div><div class="eside ${na>=4?'many':''}">${C.enemies.map((e,i)=>e.dead?'':crHTML(e,true,i)).join('')}</div></div>
+function combatHTML(){const na=C.enemies.filter(e=>!e.splitDone).length;return`${topbar()}<div class="field ${targetMode()?'tm':''}"><div class="pside ${isParty()?'party':''}">${isParty()?G.party.map((h,i)=>crHTML(h,false,i)).join(''):crHTML(G.p,false)}</div><div class="eside ${na>=4?'many':''}">${C.enemies.map((e,i)=>e.splitDone?'':e.dead?crHTML(e,true,i).replace('class="cr ','class="cr gone '):crHTML(e,true,i)).join('')}</div></div>
   <div class="hud"><div class="hudrow"><div class="energy ${C.energy?'':'zero'}">${C.energy}<small>/${baseE()}</small></div><button class="pile" onclick="showPile('draw')">🂠 ${C.draw.length}</button><button class="pile" onclick="showPile('discard')">🗑 ${C.discard.length}</button>${C.exhaust.length?`<button class="pile" onclick="showPile('exhaust')">🔥 ${C.exhaust.length}</button>`:''}<div class="trail">${(C.seq||[]).slice(-3).map(e=>`<span class="tc t${e.t}">${CARDS[e.id].art}</span>`).join('<i>›</i>')}</div><div class="hint">${hintTxt()}</div><button class="btn endbtn" ${C.busy?'disabled':''} onclick="endTurn()">結束回合</button></div>
   ${handHTML()}</div>`}
 function handHTML(){const cards=C.hand.map((c,i)=>{const cb=playable(c)&&!C.busy?matchCombos(c):[];return cardHTML(c,`${i===C.sel?'sel':''} ${playable(c)?'can':''} ${cb.length?'combo':''}`,i,cb.length?cb[0].n:'')});
