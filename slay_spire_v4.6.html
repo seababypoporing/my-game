@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>深淵尖塔 v4.5</title>
+<title>深淵尖塔 v4.6</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{--cw:clamp(72px,18.5vw,116px)}
@@ -384,6 +384,8 @@ body.notop .tscreen{padding-top:6px}
 @media (max-width:480px){.eside .intent{font-size:12px;gap:0}.eside .intent .heroimg{height:15px !important}.eside .intent .tgt{font-size:10px}}
 /* v4.5 首頁塔介紹放在示範卡牌上方 */
 @media (min-height:701px){#promo .pf-cap{top:auto;bottom:calc(20% + 16px + clamp(52px,11vw,84px)*1.43);z-index:4}#app .tscreen>.tcont{bottom:calc(20% + 56px + clamp(52px,11vw,84px)*1.43)}}
+/* v4.6 窄螢幕的出牌提示浮在能量列上方，不撐高版面（否則角色會跳） */
+@media (max-width:760px){.hudrow{position:relative}.hint{position:absolute;left:0;right:0;bottom:100%;pointer-events:none;text-shadow:0 0 4px #000,0 0 8px #000}.endbtn{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -1488,7 +1490,7 @@ function eventHTML(){const E=EVENTS[G.ev.id];const opts=G.ev.res==null?E.opts():
 function evOpt(i){const o=EVENTS[G.ev.id].opts()[i];if(!o||o.dis)return;sfx('click');o.f(txt=>{G.ev.res=txt;render()})}
 
 // ================= 開場 / 結束 =================
-function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.5</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
+function titleHTML(){const sv=hasSave();let svInfo='';try{const o=JSON.parse(localStorage.getItem(SAVE_KEY));if(o)svInfo=(o.mode==='party'?`（${PMODE[o.size].n}・`:`（${CHARS[o.ch].n}・`)+(o.diff?DIFFS[o.diff].n+'・':'')+(o.screen==='hall'||o.screen==='victory'?'塔廳）':`${TOWERS[o.tower||'abyss'].n}第${o.act}幕${o.floor}層）`)}catch(e){}return`<div class="center tscreen"><div class="ttop"><h1 class="title">深淵尖塔</h1><p class="sub">卡牌構築 × Roguelike 爬塔冒險　v4.6</p></div><div class="tspace"></div>${sv?`<button class="btn big tcont" onclick="loadGame()">📜 繼續冒險<br><small>${svInfo}</small></button>`:''}
   <div class="tbtns"><button class="btn big" onclick="SCR='charsel';render()">⚔️ 單人冒險</button><button class="btn big" onclick="PSEL=[];SCR='partysel';render()">👥 隊伍模式</button>
   <button class="btn big" onclick="showCodex()">📖 連招圖鑑</button><button class="btn big" onclick="showHelp()">❓ 玩法說明</button></div></div>`}
 function showHelp(){modal(`<div class="pmenu" style="max-width:440px;text-align:left"><h3 style="text-align:center">❓ 玩法說明</h3><div class="helpbox" style="opacity:1">🃏 點一下卡牌選取（卡牌會放大），再點敵人打出；或直接把卡牌<b>拖曳</b>到敵人身上。<br>不需要目標的卡牌：再點一次或往上拖曳即可打出。<br>手牌 6 張以上時會排成上下兩層。<br>點敵人可查看意圖與狀態。<br>✨ 同一回合依序打出特定卡牌會觸發<b>連招</b>，發金光的卡牌代表打出就能完成連招！<br>👥 <b>隊伍模式</b>：帶 2～3 名角色一起爬塔，共用牌組與能量，怪物更多更強！<br>穿越兩幕、擊敗首領即可登頂！<br>🏛️ 登頂後進入<b>塔廳</b>，可編輯牌組、更換裝備，再挑戰其他塔。<br>⚔️ 裝備分武器、防具、飾品，效果只作用在穿的人身上。<br>⚠️ 首領會預告<b>絕招</b>，看清楚應對方法。</div><div class="row" style="margin-top:10px"><button class="btn" onclick="closeModal()">知道了</button></div></div>`)}
