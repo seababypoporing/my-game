@@ -766,6 +766,8 @@ function shapeMesh(buf,n,x,y,z,b){const E={buf,n},I=[1,0,0,0,1,0,0,0,1],i=idx(x,
    bx(.45,.55,.05,.55,.5,PL);bx(.42,.6,.03,.27,.33,T.GLASS);bx(.45,1.12,.07,.04,.52,PL);}
   else{bx(0,.46,.5,.11,.46,{t:T.BED_QUILT,b:T.BED_QUILT,s:T.BED_QUILT});bx(-.46,.42,.04,.3,.5,PL);bx(-.46,.74,.06,.03,.52,PL);}
   return E.n;}
+ if(info.shape==='ladder'){const T1=T.LOG_S,w=.46,lx=dz,lz=-dx,cx=x+.5+dx*.4,cz=z+.5+dz*.4;for(const sg of[-1,1])boxInto(E,I,[cx+lx*sg*.34,y+.5,cz+lz*sg*.34],lx?.06:.08,.5,lz?.06:.08,T1,.8);
+  for(const yy of[.12,.37,.62,.87])boxInto(E,I,[cx,y+yy,cz],lx?.34:.06,.045,lz?.34:.06,T.LOG_T,1.1);return E.n;}
  if(info.shape==='plate'){boxInto(E,I,[x+.5,y+.04,z+.5],.46,.04,.46,info.s,L);return E.n;}
  if(info.shape==='spike'){for(const[a,c]of[[.25,.25],[.75,.3],[.5,.55],[.28,.78],[.74,.76]]){boxInto(E,I,[x+a,y+.16,z+c],.07,.16,.07,info.s,L);boxInto(E,I,[x+a,y+.44,z+c],.03,.14,.03,info.s,L);}return E.n;}
  if(info.shape==='bigdoor'){bigDoorMesh(E,I,x,y,z,b,m,dx,dz,L);return E.n;}
@@ -3240,6 +3242,28 @@ SCENE_MUSIC.sphinx={bpm:100,div:4,mel:[74,0,75,77,81,0,82,81,77,0,75,0,74,77,75,
   met([62,69,63,70][(s>>2)%4]+(i%2?12:0),i%2?.012:.025,L*1.6);
   if(i===0){const g=bar%4===0?38:45;osc('sine',f(g),f(g)*.995,t,L*18,bar%4===0?.2:.1,d,.01);osc('sine',f(g)*1.015,f(g)*1.01,t,L*18,.08,d,.01);}
   if([0,3,6,10,12].includes(i))drum(t,i%6?.25:.4,d,210,120,.09);if(i===7||i===14||i===15)nz(t,.03,.12,d,'bandpass',1500,900,4,.002);}};
+// =================== v5.3：木爬梯 ===================
+Object.assign(B,{LADDER:68});
+defB(B.LADDER,[T.PLANKS,T.PLANKS,T.PLANKS],.35,{drop:'ladder',mat:'wood',shape:'ladder',solid:false,clear:true});
+Object.assign(CICON,{ladder:r=>{r(4,0,2,16,'#6b4a2a');r(10,0,2,16,'#6b4a2a');for(let y=2;y<16;y+=4)r(6,y,4,2,'#b08850');r(4,0,1,16,'#8a623a');r(10,0,1,16,'#8a623a');}});
+ITEM.ladder=['木爬梯','ladder',B.LADDER];BLOCKSLOT[2].push('ladder');
+RECIPES.push({n:'木爬梯',need:{stick:7},give:{ladder:3},ic:'ladder',d:'貼在牆上，按前進或跳躍往上爬、按後退往下；不按就停在梯子上，不會摔傷'});
+function ladderWall(x,y,z,pref){const ok=d=>{const[dx,dz]=DIRV[d];return isSolid(getB(x+dx,y,z+dz));};if(pref!==undefined&&pref>=0&&ok(pref))return pref;
+ const f=facingDir();if(ok(f))return f;for(let d=0;d<4;d++)if(ok(d))return d;return -1;}
+{const base=tryPlace;tryPlace=function(){const s=curSlot();if(s.match(/^b\d$/)&&blockSlotItem(P.slot)==='ladder'){
+  const item='ladder';if(!inv[item]){tip('沒有木爬梯了，先用樹枝合成');return;}const h=raycast(eye(),fwd(),5,false);if(!h)return;const x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];
+  if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;const cur=getB(x,y,z);if(cur!==B.AIR&&!isLiquid(cur))return;
+  let pref=-1;if(h.n[1]===0){const d=DIRV.findIndex(v=>v[0]===-h.n[0]&&v[1]===-h.n[2]);pref=d;}else if(h.b===B.LADDER)pref=(meta.get(idx(h.x,h.y,h.z))||0)&3;
+  const d=ladderWall(x,y,z,pref);if(d<0){tip('木爬梯要貼在牆上');return;}
+  setB(x,y,z,B.LADDER,false,d);inv.ladder--;WP.swing=.6;sfx('place',[x+.5,y+.5,z+.5]);return;}
+  return base();};}
+// 爬梯子
+{const base=updatePlayer;updatePlayer=function(dt){const k=keys;const on=!P.inWater&&state==='play'&&[getB(Math.floor(P.x),Math.floor(P.y+.3),Math.floor(P.z)),getB(Math.floor(P.x),Math.floor(P.y+1.1),Math.floor(P.z))].some(b=>b===B.LADDER);
+  const up=!!(k.Space||touchJump||k.KeyW||(joy.active&&joy.y<-.3)),down=!!(k.KeyS||(joy.active&&joy.y>.3));
+  if(on){P.onLad=true;P.ladT=.25;P.vy=up?3.6:down?-3.2:0;P.prevVy=0;
+   base(dt);if(P.vy<-3.2)P.vy=-3.2;P.vy=up?3.6:down?-3.2:0;P.onGround=up?false:P.onGround;return;}
+  if(P.ladT>0){P.ladT-=dt;if(up&&P.vy<5)P.vy=6.2;}
+  base(dt);};}
 window.__dbg={mk:{onShip,upd:d=>updateMobs(d),toggle:(x,y,z)=>toggleDoor(x,y,z),brk:(x,y,z)=>breakBlock(x,y,z),place:(x,y,z)=>placeBigDoor(x,y,z),restore:i=>pyrRestore(i),flags:()=>flags,meta:(x,y,z)=>meta.get(idx(x,y,z)),pyr:d=>{pyramidStep(d);scorpSpawn(d);},step:d=>pirateStep(d),SHIP,genPirate,bossFight,eq:()=>equip,PS:()=>PIRATE_SPOTS,melee:meleeSwing,clsSpd:()=>clsSpd(),recipes:RECIPES},v41:{setTod:v=>tod=v,sunY,sub:()=>sub,B,getB,setB,buildCraft:renderCraft},v40:{AU,SCENE_MUSIC},v39:{openKeys,closeKeys,setSkillSlot,SKM:()=>SKM,inv:()=>inv},v38:{bossReward,bossRoll,useActive,castSpell,activeSkills,releaseBow,WP,BOSS,SFX},PYR_:()=>PYR,envenom,drinkCure,renderCraft,pyrFloor,NET,spawnBossAt,MAGE,spells:()=>spells,mana:()=>mana,setMana:v=>mana=v,goSleep,netPlayers,hurtMobT:hurtMob,P_:()=>P,breakBlock,spawnBoss,useStealth,flagsR:()=>flags,portals:()=>portals,travel,loadWorld,applyTheme,cw:()=>curWorld,lit:()=>litBombs,igniteBomb,spawnMob,interact,facingDir,meta:()=>meta,nests:()=>nests,SFX,AU,sfx,dayStep,nightStep,saveGame,readSave,setFlag:(k,v)=>flags[k]=v,lava:()=>lavaCells,getB,setB,useBucket,setFill:v=>bucketFill=v,B,P,inv,mobs:()=>mobs,setTod:v=>tod=v,state:()=>state,startGame,trySpawn,explode,fps:()=>fpsAvg,flags};
 </script>
 </body>
